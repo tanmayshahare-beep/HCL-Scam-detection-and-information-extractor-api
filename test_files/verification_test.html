@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Test Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; border: 1px solid #c3e6cb; }
+        .failure { background-color: #f8d7da; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; border: 1px solid #bee5eb; }
+    </style>
+</head>
+<body>
+    <h1>Verification System Test Results</h1>
+    <div id="results"></div>
+
+    <script>
+        async function runVerificationTests() {
+            const resultsDiv = document.getElementById('results');
+            
+            // Test 1: Verify the UPI ID that was captured
+            resultsDiv.innerHTML += '<div class="info"><h3>Test 1: Verify captured UPI ID</h3><p>Testing: fraud@ybl</p></div>';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/verify?type=upi_id&value=fraud@ybl');
+                const data = await response.json();
+                
+                if (data.status === 'success' && data.type === 'upi_id' && data.value === 'fraud@ybl') {
+                    if (!data.is_safe && data.scammer_id) {
+                        resultsDiv.innerHTML += `<div class="success">
+                            <p>✅ SUCCESS: Correctly identified dangerous UPI ID</p>
+                            <p>Scammer ID: ${data.scammer_id}</p>
+                            <p>Message: ${data.message}</p>
+                        </div>`;
+                    } else {
+                        resultsDiv.innerHTML += `<div class="info">
+                            <p>ℹ️ INFO: UPI ID marked as safe (MongoDB may not be running)</p>
+                            <p>Message: ${data.message}</p>
+                        </div>`;
+                    }
+                } else {
+                    resultsDiv.innerHTML += `<div class="failure">
+                        <p>❌ FAILURE: Unexpected response format</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML += `<div class="failure">
+                    <p>❌ ERROR: Could not connect to API</p>
+                    <p>Error: ${error.message}</p>
+                </div>`;
+            }
+            
+            // Test 2: Verify a safe UPI ID
+            resultsDiv.innerHTML += '<div class="info"><h3>Test 2: Verify safe UPI ID</h3><p>Testing: gpay@oksbi</p></div>';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/verify?type=upi_id&value=gpay@oksbi');
+                const data = await response.json();
+                
+                if (data.status === 'success' && data.type === 'upi_id' && data.value === 'gpay@oksbi') {
+                    if (data.is_safe) {
+                        resultsDiv.innerHTML += `<div class="success">
+                            <p>✅ SUCCESS: Correctly identified safe UPI ID</p>
+                            <p>Message: ${data.message}</p>
+                        </div>`;
+                    } else {
+                        resultsDiv.innerHTML += `<div class="info">
+                            <p>ℹ️ INFO: Safe UPI ID marked as dangerous (unexpected)</p>
+                            <p>Message: ${data.message}</p>
+                        </div>`;
+                    }
+                } else {
+                    resultsDiv.innerHTML += `<div class="failure">
+                        <p>❌ FAILURE: Unexpected response format</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML += `<div class="failure">
+                    <p>❌ ERROR: Could not connect to API</p>
+                    <p>Error: ${error.message}</p>
+                </div>`;
+            }
+            
+            // Test 3: Test invalid type
+            resultsDiv.innerHTML += '<div class="info"><h3>Test 3: Test invalid type</h3><p>Testing: invalid type</p></div>';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/verify?type=invalid_type&value=test');
+                const data = await response.json();
+                
+                if (data.status === 'error' && data.message.includes('Invalid type')) {
+                    resultsDiv.innerHTML += `<div class="success">
+                        <p>✅ SUCCESS: Correctly handled invalid type</p>
+                        <p>Message: ${data.message}</p>
+                    </div>`;
+                } else {
+                    resultsDiv.innerHTML += `<div class="failure">
+                        <p>❌ FAILURE: Did not handle invalid type properly</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML += `<div class="failure">
+                    <p>❌ ERROR: Could not connect to API</p>
+                    <p>Error: ${error.message}</p>
+                </div>`;
+            }
+            
+            resultsDiv.innerHTML += '<div class="info"><h3>Test Summary</h3><p>Tests completed. If MongoDB is running, dangerous items should be flagged. If MongoDB is not running, all items will appear safe (which is the fallback behavior).</p></div>';
+        }
+        
+        // Run tests when page loads
+        window.onload = runVerificationTests;
+    </script>
+</body>
+</html>

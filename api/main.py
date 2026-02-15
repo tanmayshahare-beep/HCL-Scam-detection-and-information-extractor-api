@@ -1062,6 +1062,9 @@ def generate_agent_response_with_context(text: str, session_id: str, scam_detect
     """
     Generate AI agent response that prioritizes Ollama when available
     """
+    # Apply lightweight anti-automation delay before processing
+    apply_anti_automation_delay()
+    
     # Initialize session if needed
     if session_id not in conversations:
         conversations[session_id] = []
@@ -1131,7 +1134,8 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
             # Clean up the response
             ollama_response = ollama_response.replace("Victim:", "").replace("Response:", "").strip()
 
-            return add_human_elements_to_response(ollama_response)
+            response = add_human_elements_to_response(ollama_response)
+            return add_lightweight_anti_automation(response)
         else:
             print(f"Ollama API error: {response.status_code} - {response.text}")
 
@@ -1154,7 +1158,8 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
             "This seems unclear to me.",
             "I need more context to respond properly."
         ]
-        return add_human_elements_to_response(random.choice(basic_responses))
+        response = add_human_elements_to_response(random.choice(basic_responses))
+        return add_lightweight_anti_automation(response)
 
     # For scam messages, generate natural, human-like responses based on vulnerable personality
     text_lower = text.lower()
@@ -1193,7 +1198,8 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
                 "How do I know this is really from the bank?",
                 "I'll need to verify this through official channels."
             ]
-        return add_human_elements_to_response(random.choice(bank_responses))
+        response = add_human_elements_to_response(random.choice(bank_responses))
+        return add_lightweight_anti_automation(response)
 
     elif any(word in text_lower for word in ["upi", "payment", "transfer", "money"]):
         if vulnerable_agent_key == "tech_naive_victim":
@@ -1224,7 +1230,8 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
                 "This seems suspicious. Are you sure this is safe?",
                 "I need to check with my family before sharing UPI info."
             ]
-        return add_human_elements_to_response(random.choice(payment_responses))
+        response = add_human_elements_to_response(random.choice(payment_responses))
+        return add_lightweight_anti_automation(response)
 
     elif any(word in text_lower for word in ["love", "relationship", "romance", "heart"]):
         if vulnerable_agent_key == "young_romance_victim":
@@ -1255,7 +1262,8 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
                 "I have financial responsibilities to consider.",
                 "I'm not in a position to send money right now."
             ]
-        return add_human_elements_to_response(random.choice(romance_responses))
+        response = add_human_elements_to_response(random.choice(romance_responses))
+        return add_lightweight_anti_automation(response)
 
     elif any(word in text_lower for word in ["investment", "profit", "return", "money"]):
         if vulnerable_agent_key == "middle_aged_investment_victim":
@@ -1286,7 +1294,8 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
                 "These high returns seem too good to be true.",
                 "Can you provide references from other investors?"
             ]
-        return add_human_elements_to_response(random.choice(investment_responses))
+        response = add_human_elements_to_response(random.choice(investment_responses))
+        return add_lightweight_anti_automation(response)
 
     elif any(word in text_lower for word in ["computer", "virus", "support", "microsoft"]):
         if vulnerable_agent_key == "tech_naive_victim":
@@ -1317,7 +1326,8 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
                 "I need to be careful about remote access.",
                 "Let me check your credentials first."
             ]
-        return add_human_elements_to_response(random.choice(tech_responses))
+        response = add_human_elements_to_response(random.choice(tech_responses))
+        return add_lightweight_anti_automation(response)
 
     # Fallback to general natural response
     general_responses = [
@@ -1332,7 +1342,8 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
         "I have questions about that. Can you clarify?",
         "I need to contact official sources about that."
     ]
-    return add_human_elements_to_response(random.choice(general_responses))
+    response = add_human_elements_to_response(random.choice(general_responses))
+    return add_lightweight_anti_automation(response)
 
 def add_human_elements_to_response(response: str) -> str:
     """
@@ -1365,6 +1376,89 @@ def add_human_elements_to_response(response: str) -> str:
         response = response.replace(".", ", ya know.")
 
     return response
+
+
+def add_lightweight_anti_automation(response: str) -> str:
+    """
+    Add lightweight anti-automation checks to make responses more human-like
+    """
+    import random
+    import time
+    
+    # Add random delays before returning response (simulate typing/thinking)
+    # This is handled at the API level, not in the response text itself
+    
+    # Add simple typos occasionally
+    if random.random() < 0.05:  # 5% chance of typo
+        words = response.split()
+        if len(words) > 2:
+            # Pick a random word that's not too short
+            word_idx = random.randint(0, len(words)-1)
+            word = words[word_idx]
+            if len(word) > 3:
+                # Introduce a simple typo (swap adjacent letters or remove a letter)
+                char_idx = random.randint(0, len(word)-2)
+                typo_type = random.choice(['swap', 'remove'])
+                
+                if typo_type == 'swap' and len(word) > 1:
+                    chars = list(word)
+                    chars[char_idx], chars[char_idx+1] = chars[char_idx+1], chars[char_idx]
+                    words[word_idx] = ''.join(chars)
+                elif typo_type == 'remove' and len(word) > 2:
+                    chars = list(word)
+                    chars.pop(char_idx)
+                    words[word_idx] = ''.join(chars)
+                
+                response = ' '.join(words)
+    
+    # Add human-like fillers occasionally
+    if random.random() < 0.1:  # 10% chance
+        fillers = ["So...", "Well...", "Actually...", "Hmm...", "Um...", "Ah..."]
+        response = random.choice(fillers) + " " + response
+    
+    # Add occasional memory variations
+    if random.random() < 0.05:  # 5% chance
+        memory_variations = [
+            "Wait, let me think...", 
+            "Sorry, I got distracted...",
+            "Where were we again?",
+            "Let me go back to what you said..."
+        ]
+        response = random.choice(memory_variations) + " " + response
+    
+    # Add environmental factors occasionally
+    if random.random() < 0.03:  # 3% chance
+        env_factors = [
+            "Sorry, my connection is slow...",
+            "Hold on, someone's at the door...",
+            "Let me switch to WiFi...",
+            "My phone is acting up..."
+        ]
+        response = random.choice(env_factors) + " " + response
+    
+    # Add variable response lengths by occasionally truncating or extending
+    if random.random() < 0.05:  # 5% chance
+        extensions = [
+            " I need to think about this.",
+            " This is really concerning.",
+            " My family always warned me about this.",
+            " I should probably call my bank."
+        ]
+        response += random.choice(extensions)
+    
+    return response
+
+
+def apply_anti_automation_delay():
+    """
+    Apply a lightweight delay to simulate human response time
+    """
+    import random
+    import time
+    
+    # Random delay between 1-3 seconds to simulate thinking/typing
+    delay = random.uniform(1, 3)
+    time.sleep(delay)
 
 def extract_intelligence(text: str, session_id: str) -> Dict:
     """
