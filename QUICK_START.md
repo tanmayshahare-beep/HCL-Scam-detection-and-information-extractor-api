@@ -18,6 +18,18 @@
 - Allows you to test the API with detailed response information
 - Shows all scam detection details, agent responses, and extracted intelligence
 
+### 4. `start_msg91_gateway.bat`
+- Starts the MSG91 SMS gateway for receiving and responding to SMS messages
+- Connects to your honeypot API to process incoming SMS
+- Requires MSG91 account and configuration
+- Best for SMS-based honeypot operations
+
+### 5. `start_email_responder.bat`
+- Starts the email responder for monitoring and responding to scam emails
+- Connects to your honeypot API to process incoming emails
+- Requires Gmail app password configuration
+- Best for email-based honeypot operations
+
 ## How to Use
 
 ### For Public Access (Recommended):

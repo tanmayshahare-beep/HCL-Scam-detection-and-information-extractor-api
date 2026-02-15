@@ -1,0 +1,118 @@
+To build a flow that forwards incoming SMS to an API and replies based on the API’s decision, you’ll need to set up an incoming message webhook that triggers whenever an SMS arrives. The webhook will call your external API, then use the response to send a reply back to the sender. Below is a general step‑by‑step guide that should work for most SMS gateway providers (e.g., Twilio, MSG91, Textlocal). I’ve also included notes specific to India’s DLT requirements.
+
+---
+
+1. Understand the Flow Logic
+
+1. User sends an SMS to your registered number.
+2. Your SMS provider forwards the message details (sender number, message text, etc.) to a URL you specify (a webhook).
+3. Your server/endpoint receives that data, calls your external API (perhaps with the message content and sender info), and gets a decision back.
+4. Your server then uses the SMS provider’s API to send a reply SMS to the original sender.
+5. The reply may be a simple text or a pre‑registered template (required in India for transactional/promotional SMS).
+
+---
+
+2. Set Up the Incoming Webhook
+
+· In your SMS provider’s dashboard, locate the incoming messages or webhook settings.
+· Provide the URL of an endpoint you control (e.g., https://yourdomain.com/sms-webhook).
+· Choose the HTTP method (usually POST) and the data format (JSON or form‑encoded).
+· Save the configuration. Now every incoming SMS will be sent to your endpoint.
+
+---
+
+3. Create the Webhook Handler
+
+Your endpoint must:
+
+· Parse the incoming request (extract From (sender number) and Body (message text)).
+· Call your external API with the relevant data (e.g., { "sender": from, "message": body }).
+· Wait for the API response.
+· Use the response to decide what SMS to send back.
+· Call your SMS provider’s send SMS API to reply.
+
+Example (Node.js/Express):
+
+```javascript
+app.post('/sms-webhook', async (req, res) => {
+  const from = req.body.From || req.body.msisdn;      // adjust field names
+  const message = req.body.Body || req.body.text;
+
+  // 1. Forward to your external API
+  const apiResponse = await fetch('https://yourapi.com/decision', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from, message })
+  });
+  const decision = await apiResponse.json();          // e.g. { reply: "Thanks!" }
+
+  // 2. Send reply SMS via your provider
+  const replyText = decision.reply || "No reply";
+  await sendSms(from, replyText);                     // implement sendSms()
+
+  res.sendStatus(200);                                 // acknowledge receipt
+});
+```
+
+---
+
+4. Send the Reply SMS (with Template Support)
+
+The sendSms function should call your provider’s SMS API. If you are in India, you must use a DLT‑approved template for any promotional or transactional messages. The template will have a Template ID registered on the DLT platform.
+
+When you create a template in your SMS provider’s interface (as shown in your screenshot), you define placeholders like ##name##, ##order##. Later, when sending, you replace them with actual values.
+
+Example using a template (India):
+
+```javascript
+async function sendSms(to, dynamicValue) {
+  const response = await fetch('https://api.smsprovider.com/v1/send', {
+    method: 'POST',
+    headers: { 'auth-key': 'YOUR_KEY' },
+    body: JSON.stringify({
+      sender: 'SENDER_ID',           // approved sender ID
+      to: [to],
+      template_id: '1107161592623987520',   // DLT template ID
+      variables: {
+        name: dynamicValue,           // replace ##name##
+        // other variables if any
+      }
+    })
+  });
+  return response.json();
+}
+```
+
+Note: If your API decision simply returns a short message, you may need to map it to a pre‑registered template. For example, if the API says "approved", you can use a template like “Your request is approved.” with template ID XYZ.
+
+---
+
+5. DLT Compliance (India)
+
+· All SMS templates (including the ones you reply with) must be registered on the DLT platform with the exact content.
+· The template_id in your API call must match the registered one.
+· Variables (placeholders like ##name##) are allowed, but the rest of the text must be fixed.
+· Your sender ID (Select Sender ID in your screenshot) must also be registered and linked to the template.
+
+If your reply is purely dynamic (not following a fixed template), you may need to use a transactional route with a suitable template that accommodates variables, or you might need to register multiple templates for different outcomes.
+
+---
+
+6. Testing
+
+· Use a test phone to send SMS to your number.
+· Check your server logs to ensure the webhook is triggered.
+· Verify that the external API is called correctly.
+· Confirm that the reply SMS is sent and received.
+
+---
+
+Summary
+
+You need to:
+
+1. Register the reply template(s) on the DLT platform (if in India).
+2. Set up an incoming webhook in your SMS provider.
+3. Create a server endpoint that calls your API and then sends an SMS reply using the registered template.
+
+If you’re using a specific platform (Twilio, MSG91, etc.), refer to their documentation for exact field names and API endpoints. The logic remains the same.

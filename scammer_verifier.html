@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scammer Information Verifier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #1a2a6c;
+            font-size: 1.1rem;
+        }
+        
+        select, input[type="text"], button {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #1a2a6c;
+            box-shadow: 0 0 10px rgba(26, 42, 108, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results-section {
+            background: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            display: none;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .results-title {
+            font-size: 1.5rem;
+            color: #1a2a6c;
+        }
+        
+        .status-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+        
+        .safe {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .unsafe {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .result-details {
+            margin-top: 20px;
+        }
+        
+        .detail-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #1a2a6c;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            color: #1a2a6c;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            color: #555;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1a2a6c;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .instructions {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1a2a6c;
+        }
+        
+        .instructions h3 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ Scammer Information Verifier</h1>
+            <p class="subtitle">Check if UPI IDs, Phone Numbers, Email Addresses, and other information belong to known scammers</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="instructions">
+                <h3>📋 How to Use This Tool</h3>
+                <ul>
+                    <li>Select the type of information you want to verify</li>
+                    <li>Enter the information in the input field</li>
+                    <li>Click "Verify Information" to check against our scammer database</li>
+                    <li>Results will show if the information is associated with known scammers</li>
+                </ul>
+            </div>
+            
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="infoType">Select Information Type:</label>
+                    <select id="infoType">
+                        <option value="">-- Choose an option --</option>
+                        <option value="upi_id">UPI ID</option>
+                        <option value="phone">Phone Number</option>
+                        <option value="email">Email Address</option>
+                        <option value="bank_account">Bank Account Number</option>
+                        <option value="pan_card">PAN Card Number</option>
+                        <option value="aadhaar">Aadhaar Number</option>
+                        <option value="url">Website URL</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="infoValue">Enter Information to Verify:</label>
+                    <input type="text" id="infoValue" placeholder="Enter the information to check..." autocomplete="off">
+                </div>
+                
+                <button id="verifyBtn">🔍 Verify Information</button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Checking against scammer database...</p>
+            </div>
+            
+            <div class="results-section" id="resultsSection">
+                <div class="results-header">
+                    <h2 class="results-title">Verification Results</h2>
+                    <span class="status-badge" id="statusBadge">Safe</span>
+                </div>
+                
+                <div class="result-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Information Type:</div>
+                        <div class="detail-value" id="resultType">-</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Information Value:</div>
+                        <div class="detail-value" id="resultValue">-</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Status:</div>
+                        <div class="detail-value" id="resultStatus">-</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Scammer ID (if found):</div>
+                        <div class="detail-value" id="scammerId">-</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Additional Details:</div>
+                        <div class="detail-value" id="additionalDetails">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>🔒 This tool checks against our honeypot API scammer database</p>
+            <p>⚠️ Always exercise caution with financial transactions and personal information</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const verifyBtn = document.getElementById('verifyBtn');
+            const infoType = document.getElementById('infoType');
+            const infoValue = document.getElementById('infoValue');
+            const resultsSection = document.getElementById('resultsSection');
+            const loading = document.getElementById('loading');
+            const statusBadge = document.getElementById('statusBadge');
+            const resultType = document.getElementById('resultType');
+            const resultValue = document.getElementById('resultValue');
+            const resultStatus = document.getElementById('resultStatus');
+            const scammerId = document.getElementById('scammerId');
+            const additionalDetails = document.getElementById('additionalDetails');
+            
+            verifyBtn.addEventListener('click', function() {
+                const selectedType = infoType.value;
+                const inputValue = infoValue.value.trim();
+                
+                if (!selectedType || !inputValue) {
+                    alert('Please select an information type and enter the value to verify.');
+                    return;
+                }
+                
+                // Show loading
+                loading.style.display = 'block';
+                resultsSection.style.display = 'none';
+                
+                // Call the API to verify the information
+                verifyInformationAPI(selectedType, inputValue);
+            });
+            
+            async function verifyInformationAPI(type, value) {
+                try {
+                    // Construct the API URL - adjust the base URL if needed
+                    const apiUrl = `http://localhost:5000/api/verify?type=${encodeURIComponent(type)}&value=${encodeURIComponent(value)}`;
+                    
+                    // Call the actual API endpoint
+                    const response = await fetch(apiUrl);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // Hide loading
+                    loading.style.display = 'none';
+                    
+                    // Update the results
+                    resultType.textContent = getInfoTypeName(type);
+                    resultValue.textContent = value;
+                    
+                    if (data.is_safe) {
+                        // Appears safe
+                        statusBadge.textContent = 'SAFE';
+                        statusBadge.className = 'status-badge safe';
+                        resultStatus.textContent = data.message;
+                        scammerId.textContent = 'Not found in database';
+                        additionalDetails.textContent = 'This information was not found in our scammer database.';
+                    } else {
+                        // Potentially dangerous
+                        statusBadge.textContent = 'UNSAFE';
+                        statusBadge.className = 'status-badge unsafe';
+                        resultStatus.textContent = data.message;
+                        scammerId.textContent = data.scammer_id || 'Unknown';
+                        
+                        // Additional details based on response
+                        let detailsText = `Associated with scammer: ${data.scammer_id || 'Unknown'}`;
+                        if (data.associated_session) {
+                            detailsText += `, Session: ${data.associated_session}`;
+                        }
+                        if (data.timestamp) {
+                            detailsText += `, First detected: ${new Date(data.timestamp).toLocaleString()}`;
+                        }
+                        if (data.details) {
+                            if (data.details.risk_level) {
+                                detailsText += `, Risk Level: ${data.details.risk_level}`;
+                            }
+                            if (data.details.is_malicious !== undefined) {
+                                detailsText += `, Malicious: ${data.details.is_malicious}`;
+                            }
+                        }
+                        additionalDetails.textContent = detailsText;
+                    }
+                    
+                    // Show results
+                    resultsSection.style.display = 'block';
+                } catch (error) {
+                    // Hide loading
+                    loading.style.display = 'none';
+                    
+                    // Show error
+                    statusBadge.textContent = 'ERROR';
+                    statusBadge.className = 'status-badge warning';
+                    resultStatus.textContent = `Error verifying information: ${error.message}`;
+                    scammerId.textContent = 'N/A';
+                    
+                    // Provide more specific guidance based on the error
+                    if (error.message.includes('fetch') || error.message.includes('network')) {
+                        additionalDetails.textContent = 'Unable to connect to the verification API. Please make sure: 1) The API server is running on http://localhost:5000, 2) MongoDB is installed and running, 3) The database contains scammer information.';
+                    } else if (error.message.includes('404') || error.message.includes('endpoint')) {
+                        additionalDetails.textContent = 'Verification endpoint not found. Please check if the API server is properly configured.';
+                    } else {
+                        additionalDetails.textContent = 'An error occurred during verification. Please try again later.';
+                    }
+                    
+                    resultsSection.style.display = 'block';
+                    console.error('Verification error:', error);
+                }
+            }
+            
+            function getInfoTypeName(type) {
+                const names = {
+                    'upi_id': 'UPI ID',
+                    'phone': 'Phone Number',
+                    'email': 'Email Address',
+                    'bank_account': 'Bank Account Number',
+                    'pan_card': 'PAN Card Number',
+                    'aadhaar': 'Aadhaar Number',
+                    'url': 'Website URL'
+                };
+                return names[type] || type;
+            }
+            
+            // Clear results when input changes
+            infoType.addEventListener('change', function() {
+                resultsSection.style.display = 'none';
+            });
+            
+            infoValue.addEventListener('input', function() {
+                resultsSection.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -9,6 +9,7 @@ import uuid
 import requests
 import random
 from dotenv import load_dotenv
+from utils.mongo_utils import save_extracted_data_to_mongo, save_scammer_data_to_mongo, find_existing_scammer_in_db, save_conversation_scammer_mapping, get_mongo_manager
 
 # Load environment variables from .env file
 load_dotenv()
@@ -1450,17 +1451,17 @@ def save_extracted_data_to_csv(session_id: str):
             return
 
         session_data = intelligence_data[session_id]
-        
+
         # Get the associated scammer ID
         scammer_id = conversation_to_scammer_map.get(session_id, "UNKNOWN")
-        
+
         # Create data directory if it doesn't exist
         data_dir = os.path.join(os.path.dirname(__file__), '..', 'extracted_data')
         os.makedirs(data_dir, exist_ok=True)
-        
+
         # Define CSV file paths
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         # Save UPI IDs
         upi_file = os.path.join(data_dir, f"upi_ids_{timestamp}.csv")
         if session_data["upi_ids"]:
@@ -1469,7 +1470,7 @@ def save_extracted_data_to_csv(session_id: str):
                 writer.writerow(['Session_ID', 'Scammer_ID', 'UPI_ID', 'Timestamp'])
                 for upi in session_data["upi_ids"]:
                     writer.writerow([session_id, scammer_id, upi, datetime.now().isoformat()])
-        
+
         # Save URLs
         url_file = os.path.join(data_dir, f"urls_{timestamp}.csv")
         if session_data["urls"]:
@@ -1481,7 +1482,7 @@ def save_extracted_data_to_csv(session_id: str):
                     is_malicious = url_check.get('is_malicious', 'Unknown')
                     risk_level = url_check.get('risk_level', 'Unknown')
                     writer.writerow([session_id, scammer_id, url, is_malicious, risk_level, datetime.now().isoformat()])
-        
+
         # Save Phone Numbers
         phone_file = os.path.join(data_dir, f"phone_numbers_{timestamp}.csv")
         if session_data["phones"]:
@@ -1490,7 +1491,7 @@ def save_extracted_data_to_csv(session_id: str):
                 writer.writerow(['Session_ID', 'Scammer_ID', 'Phone_Number', 'Timestamp'])
                 for phone in session_data["phones"]:
                     writer.writerow([session_id, scammer_id, phone, datetime.now().isoformat()])
-        
+
         # Save Bank Accounts
         bank_file = os.path.join(data_dir, f"bank_accounts_{timestamp}.csv")
         if session_data["bank_accounts"]:
@@ -1499,7 +1500,7 @@ def save_extracted_data_to_csv(session_id: str):
                 writer.writerow(['Session_ID', 'Scammer_ID', 'Bank_Account', 'Timestamp'])
                 for account in session_data["bank_accounts"]:
                     writer.writerow([session_id, scammer_id, account, datetime.now().isoformat()])
-        
+
         # Save PAN Cards
         pan_file = os.path.join(data_dir, f"pan_cards_{timestamp}.csv")
         if session_data["pan_cards"]:
@@ -1508,7 +1509,7 @@ def save_extracted_data_to_csv(session_id: str):
                 writer.writerow(['Session_ID', 'Scammer_ID', 'PAN_Card', 'Timestamp'])
                 for pan in session_data["pan_cards"]:
                     writer.writerow([session_id, scammer_id, pan, datetime.now().isoformat()])
-        
+
         # Save Aadhaar Numbers
         aadhaar_file = os.path.join(data_dir, f"aadhaar_numbers_{timestamp}.csv")
         if session_data["aadhaars"]:
@@ -1517,7 +1518,7 @@ def save_extracted_data_to_csv(session_id: str):
                 writer.writerow(['Session_ID', 'Scammer_ID', 'Aadhaar_Number', 'Timestamp'])
                 for aadhaar in session_data["aadhaars"]:
                     writer.writerow([session_id, scammer_id, aadhaar, datetime.now().isoformat()])
-        
+
         # Save Emails
         email_file = os.path.join(data_dir, f"emails_{timestamp}.csv")
         if session_data["emails"]:
@@ -1526,7 +1527,7 @@ def save_extracted_data_to_csv(session_id: str):
                 writer.writerow(['Session_ID', 'Scammer_ID', 'Email', 'Timestamp'])
                 for email in session_data["emails"]:
                     writer.writerow([session_id, scammer_id, email, datetime.now().isoformat()])
-        
+
         # Save Keywords
         keyword_file = os.path.join(data_dir, f"suspicious_keywords_{timestamp}.csv")
         if session_data["keywords"]:
@@ -1535,18 +1536,43 @@ def save_extracted_data_to_csv(session_id: str):
                 writer.writerow(['Session_ID', 'Scammer_ID', 'Keyword', 'Timestamp'])
                 for keyword in session_data["keywords"]:
                     writer.writerow([session_id, scammer_id, keyword, datetime.now().isoformat()])
-        
+
         print(f"[DATA SAVE] Extracted data saved for session {session_id} (Scammer: {scammer_id})")
-        
+
     except Exception as e:
         print(f"[DATA SAVE] Error saving data for session {session_id}: {e}")
+
+def save_extracted_data_to_both(session_id: str):
+    """
+    Wrapper function to save extracted intelligence data to both CSV and MongoDB
+    """
+    try:
+        # Save to CSV first
+        save_extracted_data_to_csv(session_id)
+        
+        # Then save to MongoDB
+        if session_id not in intelligence_data:
+            return
+
+        session_data = intelligence_data[session_id]
+        scammer_id = conversation_to_scammer_map.get(session_id, "UNKNOWN")
+        success = save_extracted_data_to_mongo(session_id, session_data, scammer_id)
+
+        if success:
+            print(f"[MONGO] Extracted data saved for session {session_id} (Scammer: {scammer_id})")
+        else:
+            print(f"[MONGO] Failed to save extracted data for session {session_id}")
+
+    except Exception as e:
+        print(f"[BOTH] Error saving data for session {session_id}: {e}")
 
 def find_existing_scammer(session_data):
     """
     Find if this session belongs to an existing scammer based on shared data
+    First checks in-memory db, then MongoDB
     """
     global scammers_db
-    
+
     # Convert session data to comparable format
     session_upis = set(session_data.get("upi_ids", []))
     session_phones = set(session_data.get("phones", []))
@@ -1554,8 +1580,8 @@ def find_existing_scammer(session_data):
     session_banks = set(session_data.get("bank_accounts", []))
     session_pans = set(session_data.get("pan_cards", []))
     session_aadhaars = set(session_data.get("aadhaars", []))
-    
-    # Check each existing scammer for shared data
+
+    # Check each existing scammer in memory for shared data
     for scammer_id, scammer_data in scammers_db.items():
         # Check for any shared data points
         if (session_upis & set(scammer_data.get("upi_ids", [])) or
@@ -1564,9 +1590,14 @@ def find_existing_scammer(session_data):
             session_banks & set(scammer_data.get("bank_accounts", [])) or
             session_pans & set(scammer_data.get("pan_cards", [])) or
             session_aadhaars & set(scammer_data.get("aadhaars", []))):
-            
+
             return scammer_id  # Found a match
-    
+
+    # If not found in memory, check MongoDB
+    existing_scammer_id = find_existing_scammer_in_db(session_data)
+    if existing_scammer_id:
+        return existing_scammer_id
+
     return None  # No existing scammer found with shared data
 
 def create_or_update_scammer(session_id, session_data):
@@ -1574,14 +1605,32 @@ def create_or_update_scammer(session_id, session_data):
     Create a new scammer or update an existing one based on shared data
     """
     global scammers_db, scammer_counter, conversation_to_scammer_map
-    
+
     # Check if this session belongs to an existing scammer
     existing_scammer_id = find_existing_scammer(session_data)
-    
+
     if existing_scammer_id:
         # Update existing scammer with new data
-        scammer_data = scammers_db[existing_scammer_id]
-        
+        if existing_scammer_id in scammers_db:
+            scammer_data = scammers_db[existing_scammer_id]
+        else:
+            # If not in memory, create a new entry but get the existing ID
+            scammer_data = {
+                "scammer_id": existing_scammer_id,
+                "created_at": datetime.now().isoformat(),
+                "upi_ids": set(),
+                "phones": set(),
+                "urls": set(),
+                "bank_accounts": set(),
+                "emails": set(),
+                "pan_cards": set(),
+                "aadhaars": set(),
+                "keywords": set(),
+                "conversations": set(),
+                "total_conversations": 0
+            }
+            scammers_db[existing_scammer_id] = scammer_data
+
         # Merge data
         scammer_data["upi_ids"] = set(scammer_data.get("upi_ids", set())) | set(session_data.get("upi_ids", []))
         scammer_data["phones"] = set(scammer_data.get("phones", set())) | set(session_data.get("phones", []))
@@ -1591,24 +1640,28 @@ def create_or_update_scammer(session_id, session_data):
         scammer_data["pan_cards"] = set(scammer_data.get("pan_cards", set())) | set(session_data.get("pan_cards", []))
         scammer_data["aadhaars"] = set(scammer_data.get("aadhaars", set())) | set(session_data.get("aadhaars", []))
         scammer_data["keywords"] = set(scammer_data.get("keywords", set())) | set(session_data.get("keywords", []))
-        
+
         # Add this conversation to the scammer's list
         if "conversations" not in scammer_data:
             scammer_data["conversations"] = set()
         scammer_data["conversations"].add(session_id)
-        
+        scammer_data["total_conversations"] = len(scammer_data["conversations"])
+
         # Update the conversation to scammer mapping
         conversation_to_scammer_map[session_id] = existing_scammer_id
         
+        # Save to MongoDB
+        save_scammer_data_to_mongo(scammer_data)
+
         print(f"[SCAMMER] Updated existing scammer {existing_scammer_id} with data from session {session_id}")
         return existing_scammer_id
     else:
         # Create a new scammer
         new_scammer_id = f"SCAMMER{scammer_counter:07d}"  # SCAMMER0000001, SCAMMER0000002, etc.
         scammer_counter += 1
-        
+
         # Create scammer record
-        scammers_db[new_scammer_id] = {
+        scammer_data = {
             "scammer_id": new_scammer_id,
             "created_at": datetime.now().isoformat(),
             "upi_ids": set(session_data.get("upi_ids", [])),
@@ -1623,9 +1676,14 @@ def create_or_update_scammer(session_id, session_data):
             "total_conversations": 1
         }
         
+        scammers_db[new_scammer_id] = scammer_data
+
         # Update the conversation to scammer mapping
         conversation_to_scammer_map[session_id] = new_scammer_id
         
+        # Save to MongoDB
+        save_scammer_data_to_mongo(scammer_data)
+
         print(f"[SCAMMER] Created new scammer {new_scammer_id} for session {session_id}")
         return new_scammer_id
 
@@ -1637,19 +1695,19 @@ def save_scammer_data_to_csv():
         # Create data directory if it doesn't exist
         data_dir = os.path.join(os.path.dirname(__file__), '..', 'extracted_data')
         os.makedirs(data_dir, exist_ok=True)
-        
+
         # Define CSV file path
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         scammer_file = os.path.join(data_dir, f"scammers_consolidated_{timestamp}.csv")
-        
+
         with open(scammer_file, 'w', newline='', encoding='utf-8') as csvfile:
-            fieldnames = ['Scammer_ID', 'Created_At', 'Total_Conversations', 'UPI_IDs_Count', 'Phone_Numbers_Count', 
-                         'URLs_Count', 'Bank_Accounts_Count', 'Emails_Count', 'PAN_Cards_Count', 
-                         'Aadhaar_Numbers_Count', 'Keywords_Count', 'All_UPIS', 'All_Phones', 
+            fieldnames = ['Scammer_ID', 'Created_At', 'Total_Conversations', 'UPI_IDs_Count', 'Phone_Numbers_Count',
+                         'URLs_Count', 'Bank_Accounts_Count', 'Emails_Count', 'PAN_Cards_Count',
+                         'Aadhaar_Numbers_Count', 'Keywords_Count', 'All_UPIS', 'All_Phones',
                          'All_URLs', 'All_Bank_Accounts', 'All_Emails', 'All_PAN_Cards', 'All_Aadhaar_Numbers']
             writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
             writer.writeheader()
-            
+
             for scammer_id, scammer_data in scammers_db.items():
                 row = {
                     'Scammer_ID': scammer_id,
@@ -1672,11 +1730,30 @@ def save_scammer_data_to_csv():
                     'All_Aadhaar_Numbers': '; '.join(scammer_data.get('aadhaars', set()))
                 }
                 writer.writerow(row)
-        
+
         print(f"[SCAMMER DATA SAVE] Consolidated scammer data saved to {scammer_file}")
-        
+
     except Exception as e:
         print(f"[SCAMMER DATA SAVE] Error saving consolidated scammer data: {e}")
+
+def save_scammer_data_to_both():
+    """
+    Wrapper function to save all scammer data to both CSV and MongoDB
+    """
+    try:
+        # Save to CSV first
+        save_scammer_data_to_csv()
+        
+        # Then save to MongoDB
+        for scammer_id, scammer_data in scammers_db.items():
+            success = save_scammer_data_to_mongo(scammer_data)
+            if not success:
+                print(f"[MONGO] Failed to save scammer data for {scammer_id}")
+
+        print(f"[SCAMMER DATA SAVE] Consolidated scammer data saved to both CSV and MongoDB")
+
+    except Exception as e:
+        print(f"[SCAMMER DATA SAVE] Error saving consolidated scammer data to both: {e}")
 
 def send_evaluation_callback(session_id: str, scam_detected: bool):
     """
@@ -1688,9 +1765,9 @@ def send_evaluation_callback(session_id: str, scam_detected: bool):
             # Create or update scammer record
             session_data = intelligence_data.get(session_id, {})
             create_or_update_scammer(session_id, session_data)
-            
-            # Save extracted data to CSV
-            save_extracted_data_to_csv(session_id)
+
+            # Save extracted data to both CSV and MongoDB
+            save_extracted_data_to_both(session_id)
         return
 
     try:
@@ -1745,8 +1822,8 @@ def send_evaluation_callback(session_id: str, scam_detected: bool):
         # Create or update scammer record
         create_or_update_scammer(session_id, session_data)
         
-        # Save extracted data to CSV regardless of callback success
-        save_extracted_data_to_csv(session_id)
+        # Save extracted data to both CSV and MongoDB regardless of callback success
+        save_extracted_data_to_both(session_id)
 
     except Exception as e:
         print(f"[CALLBACK] Error: {e}")
@@ -1756,7 +1833,7 @@ def send_evaluation_callback(session_id: str, scam_detected: bool):
             session_data = intelligence_data.get(session_id, {})
             create_or_update_scammer(session_id, session_data)
             
-            save_extracted_data_to_csv(session_id)
+            save_extracted_data_to_both(session_id)
         except Exception as save_e:
             print(f"[DATA SAVE] Error saving data after callback failure: {save_e}")
 
@@ -1928,11 +2005,11 @@ def process_message():
         session_data = intelligence_data.get(session_id, {})
         create_or_update_scammer(session_id, session_data)
         
-        # Save extracted data to CSV
-        save_extracted_data_to_csv(session_id)
+        # Save extracted data to both CSV and MongoDB
+        save_extracted_data_to_both(session_id)
         
         # Save consolidated scammer data
-        save_scammer_data_to_csv()
+        save_scammer_data_to_both()
 
     return jsonify(response)
 
@@ -1976,7 +2053,7 @@ def get_intelligence_statistics():
     """Endpoint to retrieve intelligence statistics"""
     try:
         stats = get_statistics()
-        
+
         return jsonify({
             "status": "success",
             "statistics": stats,
@@ -1989,6 +2066,121 @@ def get_intelligence_statistics():
             "message": f"Error retrieving statistics: {str(e)}",
             "timestamp": datetime.now().isoformat()
         }), 500
+
+@app.route("/api/verify", methods=["GET"])
+def verify_information():
+    """Endpoint to verify if information belongs to known scammers"""
+    try:
+        # Get query parameters
+        info_type = request.args.get('type')
+        info_value = request.args.get('value')
+
+        if not info_type or not info_value:
+            return jsonify({
+                "status": "error",
+                "message": "Both 'type' and 'value' parameters are required",
+                "timestamp": datetime.now().isoformat()
+            }), 400
+
+        # Normalize the value based on type for comparison
+        normalized_value = normalize_value_for_query(info_value, info_type)
+
+        # Check in MongoDB using the mongo_utils functions
+        from utils.mongo_utils import get_mongo_manager
+        db = get_mongo_manager().db
+
+        # Map the info type to the corresponding MongoDB collection
+        collection_mapping = {
+            'upi_id': 'upi_ids',
+            'phone': 'phones',
+            'email': 'emails',
+            'bank_account': 'bank_accounts',
+            'pan_card': 'pan_cards',
+            'aadhaar': 'aadhaars',
+            'url': 'urls'
+        }
+
+        if info_type not in collection_mapping:
+            return jsonify({
+                "status": "error",
+                "message": f"Invalid type: {info_type}. Valid types are: {', '.join(collection_mapping.keys())}",
+                "timestamp": datetime.now().isoformat()
+            }), 400
+
+        collection_name = collection_mapping[info_type]
+        collection = db[collection_name]
+
+        # Query the collection for the value
+        query = {'value': normalized_value}
+        result = collection.find_one(query, {
+            'session_id': 1,
+            'scammer_id': 1,
+            'value': 1,
+            'timestamp': 1,
+            'is_malicious': 1,
+            'risk_level': 1,
+            'url_details': 1
+        })
+
+        if result:
+            # Found in database - potentially unsafe
+            return jsonify({
+                "status": "success",
+                "verified": True,
+                "type": info_type,
+                "value": info_value,
+                "is_safe": False,
+                "scammer_id": result.get('scammer_id', 'Unknown'),
+                "associated_session": result.get('session_id'),
+                "timestamp": result.get('timestamp'),
+                "details": {
+                    "is_malicious": result.get('is_malicious'),
+                    "risk_level": result.get('risk_level'),
+                    "url_details": result.get('url_details')
+                },
+                "message": "⚠️ POTENTIALLY DANGEROUS - This information is associated with known scammers!",
+                "timestamp": datetime.now().isoformat()
+            })
+        else:
+            # Not found in database - appears safe
+            return jsonify({
+                "status": "success",
+                "verified": True,
+                "type": info_type,
+                "value": info_value,
+                "is_safe": True,
+                "scammer_id": None,
+                "message": "✅ Appears Safe - No association with known scammers found.",
+                "timestamp": datetime.now().isoformat()
+            })
+
+    except Exception as e:
+        print(f"[VERIFY] Error verifying information: {e}")
+        return jsonify({
+            "status": "error",
+            "message": f"Error verifying information: {str(e)}",
+            "timestamp": datetime.now().isoformat()
+        }), 500
+
+def normalize_value_for_query(value, info_type):
+    """
+    Normalize the value for database query based on the information type
+    """
+    if not value:
+        return value
+    
+    if info_type == 'phone':
+        # Remove all non-digits for phone numbers
+        return re.sub(r'\D', '', value)
+    elif info_type in ['bank_account', 'aadhaar']:
+        # Remove spaces and dashes for account numbers
+        return re.sub(r'[\s-]', '', value)
+    elif info_type == 'url':
+        # Remove trailing slash if present
+        return value.rstrip('/')
+    else:
+        # For other types, convert to lowercase and trim
+        return value.lower().strip()
 
 @app.errorhandler(404)
 def not_found(e):

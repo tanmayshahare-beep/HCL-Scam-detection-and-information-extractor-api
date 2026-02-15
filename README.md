@@ -53,6 +53,18 @@ The system includes sophisticated scammer identification and tracking capabiliti
 - **Consolidated Reports**: Generates comprehensive reports showing all data for each identified scammer
 - **Persistent Tracking**: Maintains scammer profiles across sessions for long-term pattern analysis
 
+### Multi-Channel Integration Capabilities
+The system now supports multiple communication channels to receive and respond to various types of scam attempts:
+
+- **SMS Gateway**: Connects phone numbers to the honeypot API for automated response
+- **Webhook Support**: Compatible with major SMS providers (Twilio, Indian providers like MSG91, Airtel enterprise solutions)
+- **Email Responder**: Monitors tamarvel647@gmail.com for new emails (received after system start) and responds to suspicious emails
+- **Automatic Response**: Processes incoming messages across all channels and generates appropriate honeypot responses
+- **Data Extraction**: Extracts scam intelligence from all communication channels consistently
+- **Multi-channel Support**: Works alongside existing web, chat, and other communication channels
+- **Unified Tracking**: Links scam activities across SMS, email, and other channels to the same scammer profiles
+- **MSG91 Integration**: Specialized support for MSG91 with DLT compliance for Indian numbers
+
 ## System Architecture
 
 ### Main Components
@@ -60,6 +72,9 @@ The system includes sophisticated scammer identification and tracking capabiliti
 - **`intelligence_graph/`**: Graph-based intelligence engine for pattern recognition
 - **`minimal_api/`**: Lightweight version for deployment with essential features
 - **`honeypot_tester.html`**: Web interface for testing the API
+- **`scammer_verifier.html`**: Web interface for verifying information against scammer database
+- **`sms_gateway.py`**: SMS gateway integration to connect phone numbers to the honeypot API
+- **`SMS_GATEWAY_SETUP.md`**: Documentation for setting up SMS integration with various providers
 
 ### Intelligence Graph System
 - Tracks relationships between scam entities (UPI IDs, phone numbers, URLs, etc.)
