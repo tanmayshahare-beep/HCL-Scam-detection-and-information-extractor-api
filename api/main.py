@@ -651,6 +651,7 @@ SCAM_CATEGORIES = {
 
 REGEX_PATTERNS = {
     "url": r"https?://(?:[-\w.]|(?:%[\da-fA-F]{2}))+",
+    "url_domain_only": r"\b(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.(com|co|in|net|org|info|biz|xyz|app|dev|io|ai|me|tv|cc|online|site|tech|store|shop|click|link|click|gq|ml|cf|tk|ga)\b(?:/[-a-zA-Z0-9@:%._\+~#=?&/]*)?",
     "upi_id": r"\b[\w\.-]+@(okaxis|okhdfcbank|okicici|oksbi|ybl|axl|upi|paytm|gpay|phonepe|airtel|freecharge|mobikwik)\b",
     "phone": r"(?:\+91[-\s]?)?[6789]\d{9}\b",  # Better phone pattern
     "bank_account": r"\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b",
@@ -732,13 +733,96 @@ def validate_api_key(api_key: str) -> Tuple[bool, str]:
 def detect_scam_intent(text: str, conversation_context: List = []) -> Dict:
     """
     Detect scam intent with confidence score and reasons
+    Includes context detection to reduce false positives on legitimate messages
+    Enhanced with Ollama-assisted pattern recognition for edge cases
     """
     text_lower = text.lower()
     score = 0.0
     reasons = []
     detected_categories = []
+    
+    # ===== CONTEXT DETECTION - Reduce False Positives =====
+    # Patterns that indicate user-initiated, legitimate contexts
+    GENUINE_CONTEXT_PATTERNS = [
+        (r"i'll send.*via", "user_initiated_payment"),
+        (r"i will send.*via", "user_initiated_payment"),
+        (r"can i pay.*using", "payment_method_inquiry"),
+        (r"could i pay.*using", "payment_method_inquiry"),
+        (r"my.*number is", "user_sharing_contact"),
+        (r"reach me at", "user_sharing_contact"),
+        (r"contact me at", "user_sharing_contact"),
+        (r"credit to my account", "user_providing_account"),
+        (r"deposit to my account", "user_providing_account"),
+        (r"transfer to my account", "user_providing_account"),
+        (r"i want to.*transfer", "user_initiated_transfer"),
+        (r"i'd like to.*transfer", "user_initiated_transfer"),
+        (r"how do i.*transfer", "transfer_inquiry"),
+        (r"what is.*transfer", "transfer_inquiry"),
+        (r"can you.*transfer", "transfer_inquiry"),
+    ]
+    
+    # Check for genuine context patterns
+    genuine_context_score = 0.0
+    detected_contexts = []
+    for pattern, context_type in GENUINE_CONTEXT_PATTERNS:
+        if re.search(pattern, text_lower):
+            genuine_context_score += 0.3
+            detected_contexts.append(context_type)
+    
+    # Limit context bonus to avoid completely nullifying scam detection
+    genuine_context_score = min(genuine_context_score, 0.5)
+    
+    # ===== URGENCY + THREAT BOOST (Fix Turn 1 Detection) =====
+    # Check for urgency + threat combination even without extracted entities
+    urgency_keywords = ['urgent', 'immediately', 'now', 'today', 'deadline', 'expire', 'last chance', 'hurry', 'asap']
+    threat_keywords = ['blocked', 'suspended', 'frozen', 'closed', 'freeze', 'suspend', 'deactivated']
+    verification_keywords = ['verify', 'verification', 'kyc', 'compliance', 'confirm', 'update']
+    
+    has_urgency = any(kw in text_lower for kw in urgency_keywords)
+    has_threat = any(kw in text_lower for kw in threat_keywords)
+    has_verification = any(kw in text_lower for kw in verification_keywords)
+    
+    # URGENCY + THREAT + VERIFICATION = definite scam (Turn 1 fix)
+    if has_urgency and has_threat and has_verification:
+        score += 0.5  # Major boost for this combination
+        reasons.append(f"Urgency + Threat + Verification pattern (high-confidence scam indicator)")
+    elif has_urgency and has_threat:
+        score += 0.35  # Still strong indicator
+        reasons.append(f"Urgency + Threat combination")
+    elif has_urgency and has_verification:
+        score += 0.25
+        reasons.append(f"Urgency + Verification request")
 
-    # Check each category
+    # ===== URL-ONLY SCAM DETECTION BOOST (FIX: Include domain-only URLs) =====
+    # Check for URLs with http:// and domain-only URLs (e.g., example.com, www.example.in)
+    urls_with_http = re.findall(REGEX_PATTERNS["url"], text)
+    urls_domain_only = re.findall(REGEX_PATTERNS["url_domain_only"], text, re.IGNORECASE)
+    
+    # Merge both URL types
+    urls = list(set(urls_with_http))  # Remove duplicates from http URLs
+    
+    # Add domain-only URLs (extract full match, not just TLD)
+    for match in re.finditer(REGEX_PATTERNS["url_domain_only"], text, re.IGNORECASE):
+        domain_url = match.group()
+        # Avoid duplicates and filter out common false positives
+        if domain_url not in urls and domain_url not in ['example.com', 'test.com']:
+            urls.append(domain_url)
+
+    # If URL found with urgency/verification keywords, boost score significantly
+    if urls:
+        url_scam_indicators = ['verify', 'urgent', 'click', 'now', 'immediately',
+                               'suspended', 'blocked', 'kyc', 'update', 'secure',
+                               'login', 'account', 'confirm']
+        has_url_urgency = any(kw in text_lower for kw in url_scam_indicators)
+
+        if has_url_urgency:
+            score += 0.45  # URL + urgency = high probability scam
+            reasons.append(f"URL + urgency combination ({len(urls)} URL(s))")
+        else:
+            score += 0.3  # URL alone is suspicious
+            reasons.append(f"Found {len(urls)} URL(s): {', '.join(urls[:2])}")
+
+    # Check each category AFTER URL check
     for category, data in SCAM_CATEGORIES.items():
         category_score = 0.0
         category_reasons = []
@@ -752,65 +836,50 @@ def detect_scam_intent(text: str, conversation_context: List = []) -> Dict:
             score += category_score
             reasons.extend(category_reasons)
             detected_categories.append(category)
-
-    # Check for URLs (strong indicator)
-    urls = re.findall(REGEX_PATTERNS["url"], text)
-    if urls:
-        score += 0.3
-        reasons.append(f"Found {len(urls)} URL(s): {', '.join(urls[:2])}")
-
+    
+    # ===== UPI EXTRACTION (Fixed: Filter false positives) =====
+    # Valid UPI domains only
+    VALID_UPI_DOMAINS = ['ybl', 'paytm', 'gpay', 'phonepe', 'airtel', 'freecharge', 
+                         'mobikwik', 'oksbi', 'okicici', 'okhdfcbank', 'okaxis', 'upi', 'axl', 'ibl']
+    
     # Check for UPI IDs (specific patterns first)
-    # To avoid overlapping matches, we need to be more strategic about how we extract UPIs
-    # First, let's identify positions of all matches to avoid double-counting
     specific_matches = [(m.group(), m.start(), m.end()) for m in re.finditer(REGEX_PATTERNS["upi_id"], text, re.IGNORECASE)]
-    
-    # Find all generic UPI matches with their positions
     generic_matches = [(m.group(), m.start(), m.end()) for m in re.finditer(REGEX_PATTERNS["generic_upi"], text, re.IGNORECASE)]
-    
-    # Filter out generic matches that overlap with specific matches or are substrings of specific matches
+
     all_upis = []
     used_positions = set()
-    
-    # Add specific UPI matches first
+
     for match_text, start, end in specific_matches:
         if (start, end) not in used_positions:
             all_upis.append(match_text)
             used_positions.add((start, end))
-    
-    # Add generic UPI matches that don't overlap with specific matches and are not URLs or emails
+
     for match_text, start, end in generic_matches:
-        # Check if this position overlaps with any specific match
         overlaps = any(start < pos_end and end > pos_start for pos_start, pos_end in used_positions)
-        
-        # Also check if it's part of a URL or an email
         is_part_of_url = any(url_part in match_text for url_part in urls)
         is_email = bool(re.match(REGEX_PATTERNS["email"], match_text, re.IGNORECASE))
-        
-        # Only add if it doesn't overlap, is not part of a URL, and is not an email
+
         if not overlaps and not is_part_of_url and not is_email:
-            # Additional validation: UPI IDs should have known UPI domains or follow typical UPI format
             parts = match_text.split('@')
             if len(parts) == 2:
                 username, domain = parts
-                # Valid UPI usernames are typically shorter and alphanumeric
+                # FIX: Require valid username (not generic words like "your", "my", "the")
+                invalid_usernames = ['your', 'my', 'the', 'a', 'an', 'this', 'that', 'what', 'which']
+                if username.lower() in invalid_usernames:
+                    continue
+                # FIX: Require valid domain format
                 if len(username) <= 30 and len(domain) <= 30 and username.replace('.', '').replace('_', '').replace('-', '').isalnum():
-                    # Check if this is a known UPI provider
-                    if domain in ['upi', 'paytm', 'gpay', 'phonepe', 'airtel', 'freecharge', 'mobikwik', 'oksbi', 'okicici', 'okhdfcbank', 'okaxis']:
+                    # Must have valid UPI domain
+                    if domain.lower() in VALID_UPI_DOMAINS:
                         all_upis.append(match_text)
                         used_positions.add((start, end))
-                    # Or if it looks like a custom UPI address with proper domain format
-                    elif '.' in domain and len(domain.split('.')) >= 2:
-                        # Make sure it's not just a regular domain but has UPI-like characteristics
-                        all_upis.append(match_text)
-                        used_positions.add((start, end))
-    
-    # Remove duplicates while preserving order
+
     seen = set()
     all_upis = [x for x in all_upis if not (x in seen or seen.add(x))]
-    
+
     if all_upis:
         score += 0.4
-        reasons.append(f"Found UPI ID(s): {', '.join(all_upis[:5])}")  # Show first 5
+        reasons.append(f"Found UPI ID(s): {', '.join(all_upis[:5])}")
 
     # Check for emails (after UPI filtering to avoid conflicts)
     emails = re.findall(REGEX_PATTERNS["email"], text)
@@ -829,25 +898,70 @@ def detect_scam_intent(text: str, conversation_context: List = []) -> Dict:
         score += 0.6
         reasons.append(f"Found PAN card(s): {', '.join(pan_cards)}")
 
-    # Check for phone numbers first to avoid overlap with Aadhaar
-    phones = re.findall(REGEX_PATTERNS["phone"], text)
+    # Check for phone numbers - multiple patterns including spaced format
+    phones = []
+    phone_patterns = [REGEX_PATTERNS["phone"], r'\+91\s*\d{5}\s*\d{5}', r'\b\d{5}\s+\d{5}\b']
+    for pattern in phone_patterns:
+        matches = re.findall(pattern, text)
+        phones.extend(matches)
+    phones = list(set(phones))  # Remove duplicates
+    
     if phones:
         score += 0.2
         reasons.append(f"Found {len(phones)} phone number(s): {', '.join(phones[:3])}")
 
-    # Check for Aadhaar numbers (specific 12-digit pattern with separators)
-    # Only match if not already captured as phone number
-    aadhaars = []
-    raw_aadhaar_matches = re.findall(REGEX_PATTERNS["aadhaar"], text)
-    for match in raw_aadhaar_matches:
-        # Skip if this looks like a phone number (starts with +91 or has more than 12 digits)
-        clean_match = re.sub(r'[^\d]', '', match)
-        if len(clean_match) == 12 and not any(phone_num.replace('+', '').replace('-', '').replace(' ', '').endswith(clean_match) for phone_num in phones):
-            aadhaars.append(match)
-
-    if aadhaars:
+    # Check for Aadhaar numbers (12 digits with separators - NOT continuous)
+    # Aadhaar format: XXXX XXXX XXXX or XXXX-XXXX-XXXX (with separators)
+    aadhaar_pattern = r'\b\d{4}[\s\-]\d{4}[\s\-]\d{4}\b'  # Must have separators
+    aadhaars = re.findall(aadhaar_pattern, text)
+    
+    # Filter out phone-like Aadhaars
+    filtered_aadhaars = []
+    for aadhaar in aadhaars:
+        clean = re.sub(r'[^\d]', '', aadhaar)
+        # Skip if looks like phone (starts with 91 or ends with 10 digits starting 6-9)
+        if not clean.startswith('91') and not (len(clean) >= 10 and clean[-10] in '6789'):
+            filtered_aadhaars.append(aadhaar)
+    
+    if filtered_aadhaars:
         score += 0.6
-        reasons.append(f"Found Aadhaar number(s): {', '.join(aadhaars)}")
+        reasons.append(f"Found Aadhaar number(s): {', '.join(filtered_aadhaars)}")
+
+    # Check for bank accounts - Indian bank-specific patterns
+    # SBI: 11 digits (starting with 2), 17 digits (with leading zeros)
+    # HDFC: 14 digits (starting with 0)
+    # ICICI: 12 digits
+    # BOI: 15 digits
+    # Indian Bank: 9-17 digits (BaNCS)
+    bank_patterns = [
+        r'\b2\d{10}\b',  # SBI 11 digits starting with 2
+        r'\b0{6}\d{11}\b',  # SBI 17 digits with leading zeros
+        r'\b0\d{13}\b',  # HDFC 14 digits starting with 0
+        r'\b\d{12}\b',  # ICICI 12 digits (continuous)
+        r'\b\d{15}\b',  # BOI 15 digits
+        r'\b[1-9]\d{8,16}\b',  # Indian Bank 9-17 digits (BaNCS)
+        r'\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b',  # General 16-digit
+    ]
+    
+    bank_accounts = []
+    for pattern in bank_patterns:
+        matches = re.findall(pattern, text)
+        for match in matches:
+            clean_match = re.sub(r'[^\d]', '', str(match))
+            # Skip phone-like patterns
+            if clean_match.startswith('91'):
+                continue
+            if len(clean_match) == 10 and clean_match[0] in '6789':
+                continue
+            # Skip 12 digits with separators (Aadhaar, not ICICI)
+            if len(clean_match) == 12 and (' ' in match or '-' in match):
+                continue
+            bank_accounts.append(match)
+    
+    bank_accounts = list(set(bank_accounts))
+    if bank_accounts:
+        score += 0.5
+        reasons.append(f"Found bank account pattern(s): {len(bank_accounts)} account(s)")
 
     # Check for ALL CAPS (common in scams)
     if len(text) > 10:
@@ -929,11 +1043,20 @@ def detect_scam_intent(text: str, conversation_context: List = []) -> Dict:
 
     # Normalize score to 0-1
     score = min(score, 1.0)
+    
+    # Apply context-based score reduction for legitimate messages
+    # This reduces false positives on user-initiated payments/contact sharing
+    if genuine_context_score > 0:
+        # Reduce score by up to 40% for genuine contexts
+        reduction_factor = 1.0 - (genuine_context_score * 0.8)
+        score *= reduction_factor
+        if detected_contexts:
+            reasons.append(f"Context detected: {', '.join(set(detected_contexts)[:2])} (reduced sensitivity)")
 
     # Extract emails separately and filter out those that are also UPI IDs
     all_emails = re.findall(REGEX_PATTERNS["email"], text)
     filtered_emails = [email for email in all_emails if email not in all_upis]
-    
+
     return {
         "score": round(score, 2),
         "detected": score > 0.35,  # Threshold for detection
@@ -1061,10 +1184,14 @@ def generate_agent_response_with_context(text: str, session_id: str, scam_detect
                                        conversation_history: List, agent_category: str) -> str:
     """
     Generate AI agent response that prioritizes Ollama when available
+    Enhanced with intelligent probing for scammer details and context-aware data extraction
     """
-    # Apply lightweight anti-automation delay before processing
-    apply_anti_automation_delay()
-    
+    # Calculate turn number for progressive delay
+    turn_number = len(conversation_history) + 1 if conversation_history else 1
+
+    # Apply lightweight anti-automation delay before processing (with turn number for engagement)
+    apply_anti_automation_delay(turn_number)
+
     # Initialize session if needed
     if session_id not in conversations:
         conversations[session_id] = []
@@ -1088,11 +1215,30 @@ def generate_agent_response_with_context(text: str, session_id: str, scam_detect
     })
     msg_count = len(conversations[session_id])
 
+    # Extract what intelligence we already have
+    session_intel = intelligence_data.get(session_id, {})
+    has_phone = len(session_intel.get('phones', [])) > 0
+    has_upi = len(session_intel.get('upi_ids', [])) > 0
+    has_bank = len(session_intel.get('bank_accounts', [])) > 0
+    has_url = len(session_intel.get('urls', [])) > 0
+    has_full_name = any('name' in str(msg.get('text', '')).lower() for msg in conversation_history[-3:])
+    
+    # Determine what to probe for based on missing intelligence
+    missing_intel = []
+    if not has_phone:
+        missing_intel.append('phone')
+    if not has_upi:
+        missing_intel.append('upi')
+    if not has_bank:
+        missing_intel.append('bank')
+    if not has_url:
+        missing_intel.append('website')
+    
     # Try to use Ollama for generating human-like responses first
     try:
         # Check if Ollama is running locally
         ollama_url = os.getenv("OLLAMA_API_URL", "http://localhost:11434")
-        
+
         # Prepare the prompt based on the scam type and vulnerable agent
         vulnerable_agent_key = get_most_susceptible_agent(agent_category)
         agent_prompt = VULNERABLE_AGENT_PROMPTS.get(vulnerable_agent_key, VULNERABLE_AGENT_PROMPTS["cautious_curious_victim"])
@@ -1103,13 +1249,53 @@ def generate_agent_response_with_context(text: str, session_id: str, scam_detect
             conversation_context += f"\nScammer: {text}"
         else:
             conversation_context = f"Scammer: {text}"
+        
+        # Create intelligent probing instructions based on missing intelligence (FIX: More specific tactics)
+        probing_instruction = ""
+        if missing_intel:
+            # More specific probing tactics with example phrasing
+            probing_tactics = {
+                'phone': "Ask for their direct contact number naturally. Example: 'What's the best number to reach you if we get disconnected?' or 'Can I have your direct line to call back?'",
+                'upi': "Ask for their UPI ID first for verification. Example: 'What UPI ID should I send to? Can you share yours first so I know it's correct?'",
+                'bank': "Ask for their bank details. Example: 'Which bank are you from? What's your branch name and account number for verification?'",
+                'website': "Ask for their official website. Example: 'Can you send me the link to your official website? I want to verify this is legitimate.'",
+                'name': "Ask for their full name and title. Example: 'What's your full name? What's your designation in the bank?'",
+                'employee_id': "Ask for employee ID. Example: 'Can you give me your employee ID? I want to verify with the bank.'"
+            }
+            tactics_to_use = [probing_tactics.get(item, '') for item in missing_intel[:2]]
+            if tactics_to_use:
+                probing_instruction = f"\n\nSubtly extract this information naturally: {' '.join(tactics_to_use)} Don't sound suspicious - act like a cautious victim who wants to verify."
 
+        # Build enhanced prompt with context-aware probing
+        # Create turn-specific probing strategy
+        turn_strategy = ""
+        if turn_number <= 2:
+            turn_strategy = "Show concern and ask them to explain more about who they are and what organization they represent."
+        elif turn_number <= 4:
+            turn_strategy = "Ask for verification details like their name, employee ID, or callback number to verify them."
+        elif turn_number <= 6:
+            turn_strategy = "Ask about the process - what website, app, or account they're using. Get them to share more details."
+        else:
+            turn_strategy = "Keep them talking by expressing confusion or needing more clarification about the process."
+        
         prompt = f"""{agent_prompt}
 
 Current conversation:
 {conversation_context}
 
-Generate a short, natural response (1-2 sentences) as the vulnerable victim persona. Be human-like and conversational."""
+You are in a conversation where the other person might be trying to get money or information from you. As a cautious but interested victim:
+
+{turn_strategy}
+
+Guidelines:
+1. Show genuine interest but also natural hesitation
+2. Ask 1-2 questions that make them explain more about themselves and their process
+3. Express concerns about safety and verification naturally
+4. Mention your confusion or need for help (makes them explain more)
+5. Be conversational - share a bit about your situation (work, family, etc.)
+6. {probing_instruction if probing_instruction else "Try to learn more about who they are, what they're offering, and how the process works."}
+
+Generate a natural response (2-4 sentences) as the vulnerable victim persona. Be human-like, show emotion, ask questions to keep them talking and reveal more about themselves."""
 
         # Call Ollama API directly
         response = requests.post(
@@ -1119,9 +1305,9 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
                 "prompt": prompt,
                 "stream": False,
                 "options": {
-                    "temperature": 0.8,
+                    "temperature": 0.9,  # Higher temperature for more creative probing
                     "top_p": 0.9,
-                    "num_predict": 100
+                    "num_predict": 150  # Allow slightly longer responses for better engagement
                 }
             },
             timeout=30
@@ -1134,7 +1320,26 @@ Generate a short, natural response (1-2 sentences) as the vulnerable victim pers
             # Clean up the response
             ollama_response = ollama_response.replace("Victim:", "").replace("Response:", "").strip()
 
+            # Add human elements and ensure probing questions are included
             response = add_human_elements_to_response(ollama_response)
+
+            # If no probing question was generated naturally, add one based on missing intel (FIX: More specific questions)
+            if missing_intel and '?' not in response:
+                # More specific fallback probing questions
+                probing_questions = {
+                    'phone': " What's your direct contact number in case we get disconnected?",
+                    'upi': " Can you share your UPI ID first so I can verify it's correct?",
+                    'bank': " Which bank branch are you from? I want to verify with the official number.",
+                    'website': " Can you send me the official website link? I need to check it first.",
+                    'name': " What's your full name and designation?",
+                    'employee_id': " What's your employee ID? I need it for verification."
+                }
+                # Add a relevant question
+                for intel_type in missing_intel[:1]:
+                    if probing_questions.get(intel_type):
+                        response += probing_questions[intel_type]
+                        break
+
             return add_lightweight_anti_automation(response)
         else:
             print(f"Ollama API error: {response.status_code} - {response.text}")
@@ -1371,9 +1576,12 @@ def add_human_elements_to_response(response: str) -> str:
         if random.random() < 0.5:  # 50% of the time
             response += " " + random.choice(trailing_thoughts)
 
-    # Random chance to add "ya know" or similar
-    if random.random() < 0.15 and len(response) > 15:  # 15% chance for longer responses
-        response = response.replace(".", ", ya know.")
+    # Random chance to add "ya know" or similar (FIX: only add once, not to every period)
+    if random.random() < 0.15 and len(response) > 15 and "." in response:  # 15% chance for longer responses
+        # Find the first period and add "ya know" only there
+        first_period_idx = response.find(".")
+        if first_period_idx > 5:  # Only if period is not at very start
+            response = response[:first_period_idx] + ", ya know." + response[first_period_idx+1:].lstrip()
 
     return response
 
@@ -1449,20 +1657,235 @@ def add_lightweight_anti_automation(response: str) -> str:
     return response
 
 
-def apply_anti_automation_delay():
+def apply_anti_automation_delay(turn_number: int = 1):
     """
     Apply a lightweight delay to simulate human response time
+    Reduced delays - engagement comes from conversation, not waiting
     """
     import random
     import time
+
+    # Much shorter delays - let conversation flow naturally
+    base_delay = 1.5  # Base delay in seconds (reduced from 3.0)
     
-    # Random delay between 1-3 seconds to simulate thinking/typing
-    delay = random.uniform(1, 3)
+    # Add small variability (1-3 seconds range)
+    variability = random.uniform(0.5, 2.0)
+    
+    # Small turn factor (max 1.5 seconds extra for later turns)
+    turn_factor = min(turn_number * 0.15, 1.5)
+    
+    # Calculate total delay (target: 2-4 seconds average)
+    delay = base_delay + variability + turn_factor
+    
+    # Cap at reasonable maximum
+    delay = min(delay, 6)
+    
     time.sleep(delay)
+
+
+# Ollama integration cache and stats
+_ollama_cache = {}  # Cache results by text hash
+_ollama_stats = {'calls': 0, 'successes': 0, 'failures': 0, 'cache_hits': 0}
+_ollama_available = None  # Cache Ollama availability check
+_ollama_last_check = 0
+
+
+def _check_ollama_available():
+    """Check if Ollama is running and available"""
+    global _ollama_available, _ollama_last_check
+    import time
+    
+    # Cache check for 60 seconds
+    if _ollama_available is not None and (time.time() - _ollama_last_check) < 60:
+        return _ollama_available
+    
+    try:
+        import requests
+        response = requests.get("http://localhost:11434/api/tags", timeout=3)
+        _ollama_available = response.status_code == 200
+    except:
+        _ollama_available = False
+    
+    _ollama_last_check = time.time()
+    return _ollama_available
+
+
+def _ollama_assist_extraction(text: str, context: str) -> Dict:
+    """
+    Use Ollama to extract intelligence that regex might miss
+    This AUGMENTS regex extraction, not replaces it
+    
+    Enhanced with:
+    - Availability checking (fast fail if Ollama down)
+    - Result caching (avoid re-processing same text)
+    - Better error handling
+    - Statistics tracking
+    """
+    import hashlib
+    import time
+    
+    global _ollama_stats
+    
+    # Check if Ollama is available first (fast fail)
+    if not _check_ollama_available():
+        return {}  # Fast fail - regex will handle it
+    
+    _ollama_stats['calls'] += 1
+    
+    # Create cache key from text hash
+    cache_key = hashlib.md5(f"{text}:{context}".encode()).hexdigest()
+    
+    # Check cache first
+    if cache_key in _ollama_cache:
+        _ollama_stats['cache_hits'] += 1
+        return _ollama_cache[cache_key]
+    
+    try:
+        ollama_url = "http://localhost:11434"
+        
+        # Enhanced prompt with better instructions
+        prompt = f"""You are an intelligence extraction assistant. Extract ALL personal/financial information from this conversation.
+
+Look for:
+1. Phone numbers (including spoken: "nine eight seven...", written: "9876543210", formatted: "+91 98765 43210")
+2. UPI IDs (complete ONLY: "user@ybl", "collect@oksbi" - NOT "my UPI" or "your UPI")
+3. Bank accounts (full numbers, partial: "ends with 1234", described: "my HDFC account")
+4. Aadhaar numbers (12 digits with spaces: "1234 5678 9012")
+5. PAN cards (format: "ABCDE1234F")
+6. URLs (complete, partial, described: "h t t p dot example dot com")
+7. IFSC codes (format: "HDFC0001234")
+8. Names (people, organizations, banks)
+9. Email addresses
+
+Conversation Context:
+{context if context else "No previous context"}
+
+Latest Message:
+{text}
+
+IMPORTANT: 
+- Extract EVERYTHING you find, even if partial or described
+- For UPI IDs: ONLY extract complete UPI addresses (user@bank), NOT phrases like "my UPI", "your UPI", "the UPI"
+- A valid UPI ID must have format: username@bank (e.g., "collect@ybl", "9876543210@paytm")
+
+Return ONLY valid JSON (no extra text):
+{{
+  "phones": ["extract all phone formats"],
+  "upi_ids": ["extract ONLY complete UPI addresses like user@bank, NOT 'my UPI' or 'your UPI'"],
+  "bank_accounts": ["extract all bank accounts"],
+  "aadhaars": ["extract all Aadhaar numbers"],
+  "pan_cards": ["extract all PAN cards"],
+  "ifsc_codes": ["extract all IFSC codes"],
+  "urls": ["extract all URLs and website mentions"],
+  "names": ["extract all names mentioned"],
+  "emails": ["extract all email addresses"]
+}}
+
+If nothing found for a field, use empty array []."""
+
+        start_time = time.time()
+        response = requests.post(
+            f"{ollama_url}/api/generate",
+            json={
+                "model": "gemma3:4b",
+                "prompt": prompt,
+                "stream": False,
+                "options": {
+                    "temperature": 0.05,  # Lower for more consistent extraction
+                    "num_predict": 600,    # More tokens for complex extractions
+                    "top_p": 0.9          # Better diversity
+                }
+            },
+            timeout=20  # Slightly longer timeout
+        )
+
+        # Handle 404 - Ollama endpoint issue
+        if response.status_code == 404:
+            print(f"[OLLAMA] 404 Error - Trying alternative endpoint...")
+            # Try /api/chat instead (newer Ollama versions)
+            try:
+                chat_prompt = f"Extract intelligence from: {text}"
+                response = requests.post(
+                    f"{ollama_url}/api/chat",
+                    json={
+                        "model": "gemma3:4b",
+                        "messages": [{"role": "user", "content": chat_prompt}],
+                        "stream": False,
+                        "options": {"temperature": 0.05, "num_predict": 600}
+                    },
+                    timeout=20
+                )
+            except:
+                pass
+        
+        if response.status_code == 404:
+            print(f"[OLLAMA] 404 Error - Endpoint not found")
+            print(f"[OLLAMA] URL: {ollama_url}/api/generate")
+            print(f"[OLLAMA] Check if Ollama is running correctly")
+            _ollama_stats['failures'] += 1
+            return {}
+
+        elapsed = time.time() - start_time
+        
+        if response.status_code == 200:
+            result_text = response.json().get('response', '').strip()
+            
+            # Try to parse JSON from response
+            try:
+                # Find JSON in response (might have extra text)
+                start_idx = result_text.find('{')
+                end_idx = result_text.rfind('}') + 1
+                if start_idx >= 0 and end_idx > start_idx:
+                    json_str = result_text[start_idx:end_idx]
+                    extracted = json.loads(json_str)
+                    
+                    # Validate and clean results
+                    cleaned = {}
+                    for key in ['phones', 'upi_ids', 'bank_accounts', 'aadhaars', 
+                               'pan_cards', 'ifsc_codes', 'urls', 'names', 'emails']:
+                        value = extracted.get(key, [])
+                        if isinstance(value, list):
+                            # Clean and filter empty strings
+                            cleaned[key] = [str(v).strip() for v in value if v and str(v).strip()]
+                        else:
+                            cleaned[key] = []
+                    
+                    # Cache the result
+                    _ollama_cache[cache_key] = cleaned
+                    _ollama_stats['successes'] += 1
+                    
+                    return cleaned
+                    
+            except json.JSONDecodeError as e:
+                # JSON parsing failed
+                pass
+            except Exception as e:
+                # Other parsing errors
+                pass
+        
+        # API call failed or returned non-200
+        _ollama_stats['failures'] += 1
+        return {}
+        
+    except requests.exceptions.Timeout:
+        # Timeout - Ollama too slow
+        _ollama_stats['failures'] += 1
+        return {}
+    except requests.exceptions.ConnectionError:
+        # Connection failed - Ollama probably down
+        _ollama_available = False  # Update availability cache
+        _ollama_stats['failures'] += 1
+        return {}
+    except Exception as e:
+        # Any other error
+        _ollama_stats['failures'] += 1
+        return {}
+
 
 def extract_intelligence(text: str, session_id: str) -> Dict:
     """
-    Extract scam intelligence from message
+    Extract scam intelligence from message using enhanced extractor
+    Now with context-aware extraction from full conversation history
     """
     if session_id not in intelligence_data:
         intelligence_data[session_id] = {
@@ -1479,54 +1902,147 @@ def extract_intelligence(text: str, session_id: str) -> Dict:
 
     session_data = intelligence_data[session_id]
     detection = detect_scam_intent(text, conversations.get(session_id, []))
+    
+    # Get full conversation context for better extraction
+    conversation_history = conversations.get(session_id, [])
+    full_conversation_text = " ".join([msg.get('text', '') for msg in conversation_history[-10:]])  # Last 10 messages
 
-    # Store extracted data
-    for url in detection["extracted"]["urls"]:
-        session_data["urls"].add(url)
+    # Build context string for Ollama
+    context_str = ""
+    for msg in conversation_history[-10:]:
+        if isinstance(msg, dict) and 'text' in msg:
+            sender = "Victim" if msg.get('sender') == 'agent' else "Scammer"
+            context_str += f"{sender}: {msg['text']}\n"
 
-        # Check the URL on spotthescam.in
-        url_check_result = check_url_on_spotthescam(url)
-        session_data["url_checks"][url] = url_check_result
+    # Step 1: Regex-based extraction (fast, reliable)
+    try:
+        from utils.enhanced_extractor import enhanced_extractor
+        enhanced_data = enhanced_extractor.extract_all(text)
+        context_data = enhanced_extractor.extract_all(full_conversation_text)
+    except:
+        enhanced_data = {}
+        context_data = {}
 
-    for upi in detection["extracted"]["upi_ids"]:
-        # Clean UPI ID and add to set
+    # Step 2: Ollama-assisted extraction (catches edge cases)
+    ollama_extracted = _ollama_assist_extraction(text, context_str)
+
+    # Step 3: Merge all sources (regex + context + Ollama) - URLs (FIX: Add normalization/deduplication + domain-only)
+    all_urls = set(list(enhanced_data.get('urls', [])) + list(context_data.get('urls', [])))
+    if ollama_extracted.get('urls'):
+        all_urls.update(ollama_extracted['urls'])
+    
+    # Also add domain-only URLs from current message
+    domain_urls = re.findall(REGEX_PATTERNS["url_domain_only"], text, re.IGNORECASE)
+    for match in re.finditer(REGEX_PATTERNS["url_domain_only"], text, re.IGNORECASE):
+        all_urls.add(match.group())
+
+    for url in all_urls:
+        # FIX: Normalize URL - remove trailing punctuation
+        url_normalized = url.rstrip('.,;:!?')
+        # Ensure URL has http/https prefix (for domain-only URLs)
+        if not url_normalized.startswith(('http://', 'https://')):
+            url_normalized = 'http://' + url_normalized
+        session_data["urls"].add(url_normalized)
+        url_check_result = check_url_on_spotthescam(url_normalized)
+        session_data["url_checks"][url_normalized] = url_check_result
+
+    # UPI IDs - from regex, context, Ollama, and detection (FIX: Filter "my upi", "your upi")
+    all_upis = set(list(enhanced_data.get('upi_ids', [])) + list(context_data.get('upi_ids', [])))
+    if ollama_extracted.get('upi_ids'):
+        all_upis.update(ollama_extracted['upi_ids'])
+    for upi in detection["extracted"].get("upi_ids", []):
+        all_upis.add(upi)
+    
+    # Filter out generic word UPIs (my upi, your upi, the upi, etc.)
+    invalid_upi_usernames = {'your', 'my', 'the', 'a', 'an', 'this', 'that', 'what', 'which', 'their', 'our', 'his', 'her'}
+
+    for upi in all_upis:
         upi_clean = upi.strip().lower()
-        if len(upi_clean) >= 5:  # Basic validation for UPI ID
+        # Check if it's a valid UPI format (not "my upi" or similar)
+        if '@' in upi_clean:
+            username = upi_clean.split('@')[0]
+            # Skip if username is a generic word
+            if username in invalid_upi_usernames:
+                continue
+        if len(upi_clean) >= 5 and '@' in upi_clean:
             session_data["upi_ids"].add(upi_clean)
 
-    for account in detection["extracted"]["bank_accounts"]:
-        # Clean bank account number
-        account_clean = re.sub(r'[^\d]', '', account)  # Keep only digits
-        if len(account_clean) >= 8:  # Basic validation for bank account
+    # Bank accounts - from regex, context, Ollama, and detection
+    all_banks = set(list(enhanced_data.get('bank_accounts', [])) + list(context_data.get('bank_accounts', [])))
+    if ollama_extracted.get('bank_accounts'):
+        all_banks.update(ollama_extracted['bank_accounts'])
+    for account in detection["extracted"].get("bank_accounts", []):
+        all_banks.add(account)
+    
+    for account in all_banks:
+        account_clean = re.sub(r'[^\d]', '', account)
+        if len(account_clean) >= 8:
             session_data["bank_accounts"].add(account)
 
-    for phone in detection["extracted"]["phones"]:
-        # Clean phone number
+    # Phone numbers - from regex, context, Ollama, and detection
+    all_phones = set(list(enhanced_data.get('phones', [])) + list(context_data.get('phones', [])))
+    if ollama_extracted.get('phones'):
+        all_phones.update(ollama_extracted['phones'])
+    for phone in detection["extracted"].get("phones", []):
+        all_phones.add(phone)
+    
+    for phone in all_phones:
         phone_clean = re.sub(r'[^\d+]', '', phone)
         if len(phone_clean) >= 10:
             session_data["phones"].add(phone_clean)
 
-    # Handle emails separately since they might not be in detection["extracted"] anymore
-    # due to our filtering in detect_scam_intent
-    # Extract emails directly from the text to ensure we get all of them
-    emails = re.findall(REGEX_PATTERNS["email"], text)
-    # Filter out emails that were already captured as UPI IDs
-    all_upis = detection["extracted"]["upi_ids"]  # Get UPI IDs from detection
-    filtered_emails = [email for email in emails if email not in all_upis]
+    # Emails - from regex, context, and Ollama
+    all_emails = set(list(enhanced_data.get('emails', [])) + list(context_data.get('emails', [])))
+    if ollama_extracted.get('emails'):
+        all_emails.update(ollama_extracted['emails'])
+    for email in all_emails:
+        session_data["emails"].add(email.lower())
+
+    # IFSC codes - from regex, context, and Ollama
+    all_ifsc = set(list(enhanced_data.get('ifsc_codes', [])) + list(context_data.get('ifsc_codes', [])))
+    if ollama_extracted.get('ifsc_codes'):
+        all_ifsc.update(ollama_extracted['ifsc_codes'])
+    for ifsc in all_ifsc:
+        session_data["bank_accounts"].add(ifsc)
+
+    # PAN cards - from regex, context, and Ollama
+    all_pans = set(list(enhanced_data.get('pan_cards', [])) + list(context_data.get('pan_cards', [])))
+    if ollama_extracted.get('pan_cards'):
+        all_pans.update(ollama_extracted['pan_cards'])
+    for pan in all_pans:
+        session_data["pan_cards"].add(pan.upper())
+
+    # Aadhaar - from regex, context, and Ollama
+    all_aadhaars = set(list(enhanced_data.get('aadhaars', [])) + list(context_data.get('aadhaars', [])))
+    if ollama_extracted.get('aadhaars'):
+        all_aadhaars.update(ollama_extracted['aadhaars'])
+    for aadhaar in all_aadhaars:
+        aadhaar_clean = re.sub(r'[^\d]', '', aadhaar)
+        if len(aadhaar_clean) == 12:
+            session_data["aadhaars"].add(aadhaar)
     
+    # Log extraction improvement from context
+    context_only_upis = len(all_upis) - len(enhanced_data.get('upi_ids', []))
+    context_only_phones = len(all_phones) - len(enhanced_data.get('phones', []))
+    if context_only_upis > 0 or context_only_phones > 0:
+        print(f"[CONTEXT_EXTRACT] +{context_only_upis} UPIs, +{context_only_phones} phones from conversation context")
+
+    # Handle emails from direct extraction as fallback
+    emails = re.findall(REGEX_PATTERNS["email"], text)
+    all_upis = session_data["upi_ids"]
+    filtered_emails = [email for email in emails if email not in all_upis]
     for email in filtered_emails:
         session_data["emails"].add(email.lower())
 
-    for pan in detection["extracted"]["pan_cards"]:
+    for pan in detection["extracted"].get("pan_cards", []):
         session_data["pan_cards"].add(pan.upper())
 
-    for aadhaar in detection["extracted"]["aadhaars"]:
-        # Clean Aadhaar number
-        aadhaar_clean = re.sub(r'[^\d]', '', aadhaar)  # Keep only digits
-        if len(aadhaar_clean) == 12:  # Validate Aadhaar length
+    for aadhaar in detection["extracted"].get("aadhaars", []):
+        aadhaar_clean = re.sub(r'[^\d]', '', aadhaar)
+        if len(aadhaar_clean) == 12:
             session_data["aadhaars"].add(aadhaar)
 
-    # Store scam keywords found
+    # Store scam keywords
     for reason in detection.get("reasons", []):
         session_data["keywords"].add(reason.split(":")[0].strip())
 
@@ -1952,7 +2468,12 @@ def health():
         "timestamp": datetime.now().isoformat(),
         "conversations_active": len(conversations),
         "scam_categories_supported": len(SCAM_CATEGORIES),
-        "features": ["Ollama Integration", "SpotTheScam.in URL Checking", "Intelligence Graph"]
+        "features": ["Ollama Integration", "SpotTheScam.in URL Checking", "Intelligence Graph"],
+        "ollamaIntegration": {
+            "available": _check_ollama_available(),
+            "stats": _ollama_stats.copy(),
+            "cache_size": len(_ollama_cache)
+        }
     })
 
 @app.route("/api/honeypot/", methods=["POST"])
@@ -2160,6 +2681,22 @@ def get_intelligence_statistics():
             "message": f"Error retrieving statistics: {str(e)}",
             "timestamp": datetime.now().isoformat()
         }), 500
+
+
+@app.route("/api/ollama/stats", methods=["GET"])
+def get_ollama_stats():
+    """Endpoint to retrieve Ollama integration statistics"""
+    return jsonify({
+        "status": "success",
+        "ollama": {
+            "available": _check_ollama_available(),
+            "stats": _ollama_stats.copy(),
+            "cache_size": len(_ollama_cache),
+            "success_rate": _ollama_stats['successes'] / max(_ollama_stats['calls'], 1) * 100,
+            "cache_hit_rate": _ollama_stats['cache_hits'] / max(_ollama_stats['calls'], 1) * 100
+        },
+        "timestamp": datetime.now().isoformat()
+    })
 
 @app.route("/api/verify", methods=["GET"])
 def verify_information():

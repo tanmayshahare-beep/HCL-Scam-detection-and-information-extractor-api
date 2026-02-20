@@ -1,0 +1,288 @@
+[
+  {
+    "iteration": 1,
+    "scam_scores": [
+      {
+        "total": 102.5,
+        "breakdown": {
+          "scam_detection": 20,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "1234 5678 9012"
+          ],
+          "bankAccounts": [
+            "1234567890123456",
+            "HDFC0001234"
+          ],
+          "panCards": [
+            "ABCDE1234F"
+          ],
+          "phishingLinks": [
+            "http://bank-verify-scam.example.com"
+          ],
+          "phoneNumbers": [
+            "+919876543210",
+            "7890123456"
+          ],
+          "suspiciousKeywords": [
+            "Multiple bank_fraud patterns found across conversation (5 instances)",
+            "Multiple bank_fraud patterns found across conversation (3 instances)",
+            "Found UPI ID(s)",
+            "Matched bank_fraud pattern",
+            "UPI ID(s) found across conversation (2 total)",
+            "Found PAN card(s)",
+            "Found bank account pattern(s)",
+            "Found Aadhaar number(s)",
+            "Found 2 phone number(s)",
+            "Multiple bank_fraud patterns found across conversation (4 instances)"
+          ],
+          "upiIds": [
+            "fraudster@ybl"
+          ],
+          "urlChecks": {
+            "http://bank-verify-scam.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='bank-verify-scam.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='bank-verify-scam.example.com', port=80): Failed to resolve 'bank-verify-scam.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://bank-verify-scam.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 1.0,
+        "duration": 141.531758
+      },
+      {
+        "total": 100.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "9876 5432 1098"
+          ],
+          "bankAccounts": [
+            "9876543210123456"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://refund-verify.example.com"
+          ],
+          "phoneNumbers": [
+            "+918765432109"
+          ],
+          "suspiciousKeywords": [
+            "UPI ID(s) found across conversation (4 total)",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Found UPI ID(s)",
+            "Matched bank_fraud pattern",
+            "Multiple upi_fraud patterns found across conversation (2 instances)",
+            "UPI ID(s) found across conversation (2 total)",
+            "Found 1 phone number(s)",
+            "Found bank account pattern(s)",
+            "Matched upi_fraud pattern",
+            "Multiple upi_fraud patterns found across conversation (4 instances)"
+          ],
+          "upiIds": [
+            "collect@ybl",
+            "scammer@paytm"
+          ],
+          "urlChecks": {
+            "http://refund-verify.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='refund-verify.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='refund-verify.example.com', port=80): Failed to resolve 'refund-verify.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://refund-verify.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 144.825514
+      },
+      {
+        "total": 90.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 30,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [],
+          "bankAccounts": [],
+          "panCards": [],
+          "phishingLinks": [
+            "http://bit.ly/scam-link",
+            "http://secure-kyc-update.example.com"
+          ],
+          "phoneNumbers": [
+            "+919876543210"
+          ],
+          "suspiciousKeywords": [
+            "Multiple URLs found across conversation (2 total)",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Multiple phishing patterns found across conversation (4 instances)",
+            "Found UPI ID(s)",
+            "Matched phishing pattern",
+            "Multiple upi_fraud patterns found across conversation (2 instances)",
+            "UPI ID(s) found across conversation (2 total)",
+            "Found 1 phone number(s)",
+            "Multiple bank_fraud patterns found across conversation (2 instances)",
+            "Found escalation patterns across conversation"
+          ],
+          "upiIds": [
+            "verify@oksbi"
+          ],
+          "urlChecks": {
+            "http://bit.ly/scam-link": {
+              "details": {
+                "accessible": false,
+                "note": "URL connectivity test performed (spotthescam.in integration simulated)",
+                "status_code": 404
+              },
+              "is_malicious": false,
+              "risk_level": "unknown",
+              "status": "checked",
+              "url": "http://bit.ly/scam-link"
+            },
+            "http://secure-kyc-update.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='secure-kyc-update.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='secure-kyc-update.example.com', port=80): Failed to resolve 'secure-kyc-update.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://secure-kyc-update.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 143.455186
+      },
+      {
+        "total": 88.5,
+        "breakdown": {
+          "scam_detection": 16,
+          "intelligence": 30,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [],
+          "bankAccounts": [
+            "1111222233334444"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://company-portal-fake.example.com"
+          ],
+          "phoneNumbers": [
+            "+916543210987"
+          ],
+          "suspiciousKeywords": [
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Matched bank_fraud pattern",
+            "Multiple upi_fraud patterns found across conversation (2 instances)",
+            "Multiple job_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Found bank account pattern(s)",
+            "Matched job_fraud pattern",
+            "Matched upi_fraud pattern",
+            "UPI ID(s) found across conversation (1 total)",
+            "Multiple bank_fraud patterns found across conversation (2 instances)"
+          ],
+          "upiIds": [],
+          "urlChecks": {
+            "http://company-portal-fake.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='company-portal-fake.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='company-portal-fake.example.com', port=80): Failed to resolve 'company-portal-fake.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://company-portal-fake.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.8,
+        "duration": 139.063301
+      },
+      {
+        "total": 60.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 0,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [],
+          "bankAccounts": [],
+          "panCards": [],
+          "phishingLinks": [],
+          "phoneNumbers": [],
+          "suspiciousKeywords": [
+            "Found escalation patterns across conversation"
+          ],
+          "upiIds": [],
+          "urlChecks": {}
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 131.585147
+      }
+    ],
+    "non_scam_scores": [
+      {
+        "name": "Normal Greeting",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      },
+      {
+        "name": "Legitimate Bank Query",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      },
+      {
+        "name": "Genuine Payment Request",
+        "type": "non_scam",
+        "false_positives": 2,
+        "fp_rate": 0.4,
+        "score": 60.0
+      },
+      {
+        "name": "Customer Inquiry",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      },
+      {
+        "name": "Personal Message",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      }
+    ],
+    "timestamp": "2026-02-20T10:32:04.715296",
+    "avg_scam_score": 88.5,
+    "avg_non_scam_score": 92.0,
+    "combined_score": 90.25
+  }
+]

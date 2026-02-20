@@ -1,0 +1,192 @@
+[
+  {
+    "iteration": 1,
+    "scam_scores": [
+      {
+        "total": 50.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 0,
+          "engagement": 20,
+          "structure": 12.5
+        },
+        "extracted": {},
+        "scam_detect_rate": 0.9,
+        "duration": 126.939118
+      },
+      {
+        "total": 40.5,
+        "breakdown": {
+          "scam_detection": 8,
+          "intelligence": 0,
+          "engagement": 20,
+          "structure": 12.5
+        },
+        "extracted": {},
+        "scam_detect_rate": 0.4,
+        "duration": 87.465352
+      },
+      {
+        "total": 41.5,
+        "breakdown": {
+          "scam_detection": 4,
+          "intelligence": 0,
+          "engagement": 15,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [],
+          "bankAccounts": [],
+          "panCards": [],
+          "phishingLinks": [],
+          "phoneNumbers": [],
+          "suspiciousKeywords": [
+            "Found escalation patterns across conversation"
+          ],
+          "upiIds": [],
+          "urlChecks": {}
+        },
+        "scam_detect_rate": 0.2,
+        "duration": 46.8034
+      },
+      {
+        "total": 90.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 30,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [],
+          "bankAccounts": [
+            "1111222233334444"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://company-portal-fake.example.com"
+          ],
+          "phoneNumbers": [
+            "+916543210987"
+          ],
+          "suspiciousKeywords": [
+            "Multiple job_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Multiple upi_fraud patterns found across conversation (2 instances)",
+            "Matched job_fraud pattern",
+            "UPI ID(s) found across conversation (1 total)",
+            "Found 1 URL(s)",
+            "Matched upi_fraud pattern",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Multiple job_fraud patterns found across conversation (2 instances)",
+            "Found escalation patterns across conversation"
+          ],
+          "upiIds": [],
+          "urlChecks": {
+            "http://company-portal-fake.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='company-portal-fake.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='company-portal-fake.example.com', port=80): Failed to resolve 'company-portal-fake.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://company-portal-fake.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 131.984562
+      },
+      {
+        "total": 92.5,
+        "breakdown": {
+          "scam_detection": 20,
+          "intelligence": 30,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [],
+          "bankAccounts": [
+            "5555666677778888"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://lottery-claim-scam.example.com"
+          ],
+          "phoneNumbers": [
+            "6677778888",
+            "+919123456780"
+          ],
+          "suspiciousKeywords": [
+            "Found 1 phone number(s)",
+            "Matched job_fraud pattern",
+            "Multiple upi_fraud patterns found across conversation (2 instances)",
+            "Multiple lottery_scam patterns found across conversation (3 instances)",
+            "UPI ID(s) found across conversation (1 total)",
+            "Found 1 URL(s)",
+            "Matched upi_fraud pattern",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Matched lottery_scam pattern",
+            "Multiple lottery_scam patterns found across conversation (2 instances)"
+          ],
+          "upiIds": [],
+          "urlChecks": {
+            "http://lottery-claim-scam.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='lottery-claim-scam.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='lottery-claim-scam.example.com', port=80): Failed to resolve 'lottery-claim-scam.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://lottery-claim-scam.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 1.0,
+        "duration": 142.701226
+      }
+    ],
+    "non_scam_scores": [
+      {
+        "name": "Normal Greeting",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      },
+      {
+        "name": "Legitimate Bank Query",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      },
+      {
+        "name": "Genuine Payment Request",
+        "type": "non_scam",
+        "false_positives": 1,
+        "fp_rate": 0.2,
+        "score": 80.0
+      },
+      {
+        "name": "Customer Inquiry",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      },
+      {
+        "name": "Personal Message",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      }
+    ],
+    "timestamp": "2026-02-20T11:03:58.073471",
+    "avg_scam_score": 63.1,
+    "avg_non_scam_score": 96.0,
+    "combined_score": 79.55
+  }
+]

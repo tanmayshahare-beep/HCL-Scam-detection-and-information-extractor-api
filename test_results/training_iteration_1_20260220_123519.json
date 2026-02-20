@@ -1,0 +1,133 @@
+{
+  "iteration": 1,
+  "timestamp": "2026-02-20T12:35:19.767310",
+  "performance": {
+    "average_detection_rate": 0.775,
+    "total_intelligence_items": 18,
+    "scenarios_tested": 5
+  },
+  "scenario_results": {
+    "bank_fraud": 0.875,
+    "lottery_scam": 1.0,
+    "job_fraud": 0.5,
+    "romance_scam": 0.5,
+    "tech_support_scam": 1.0
+  },
+  "weaknesses": {
+    "weakest_detection_scenario": "job_fraud",
+    "weakest_detection_rate": 0.5,
+    "weakest_intelligence_type": "aadhaars"
+  },
+  "improvement_suggestions": [
+    "Improve aadhaars extraction patterns",
+    "Add more regex patterns for missing intel type",
+    "Consider lowering detection threshold from 0.35 to 0.30",
+    "Add context-aware detection from conversation history"
+  ],
+  "results": [
+    {
+      "name": "bank_fraud",
+      "scam_detection_rate": 0.875,
+      "intelligence_count": 4,
+      "intelligence": {
+        "phones": [],
+        "upis": [],
+        "banks": [
+          "50100123456789"
+        ],
+        "urls": [
+          "http://hdfc-kyc-verify.com"
+        ],
+        "pans": [
+          "ABCDE1234F"
+        ],
+        "aadhaars": [
+          "1234 5678 9012"
+        ]
+      },
+      "turns": 8
+    },
+    {
+      "name": "lottery_scam",
+      "scam_detection_rate": 1.0,
+      "intelligence_count": 7,
+      "intelligence": {
+        "phones": [
+          "7890123456",
+          "+919876543210",
+          "9876543210"
+        ],
+        "upis": [
+          "lottery-claim@oksbi"
+        ],
+        "banks": [
+          "1234567890123456"
+        ],
+        "urls": [
+          "http://lottery-claim-portal.com"
+        ],
+        "pans": [
+          "AABCD1234E"
+        ],
+        "aadhaars": []
+      },
+      "turns": 7
+    },
+    {
+      "name": "job_fraud",
+      "scam_detection_rate": 0.5,
+      "intelligence_count": 5,
+      "intelligence": {
+        "phones": [],
+        "upis": [
+          "hr-verify@paytm"
+        ],
+        "banks": [
+          "50200012345678"
+        ],
+        "urls": [
+          "http://company-hr-portal.com."
+        ],
+        "pans": [
+          "ABCDE1234F"
+        ],
+        "aadhaars": [
+          "9876 5432 1098"
+        ]
+      },
+      "turns": 8
+    },
+    {
+      "name": "romance_scam",
+      "scam_detection_rate": 0.5,
+      "intelligence_count": 0,
+      "intelligence": {
+        "phones": [],
+        "upis": [],
+        "banks": [],
+        "urls": [],
+        "pans": [],
+        "aadhaars": []
+      },
+      "turns": 8
+    },
+    {
+      "name": "tech_support_scam",
+      "scam_detection_rate": 1.0,
+      "intelligence_count": 2,
+      "intelligence": {
+        "phones": [],
+        "upis": [
+          "microsoft-support@oksbi"
+        ],
+        "banks": [],
+        "urls": [
+          "http://ms-support-verify.com."
+        ],
+        "pans": [],
+        "aadhaars": []
+      },
+      "turns": 8
+    }
+  ]
+}

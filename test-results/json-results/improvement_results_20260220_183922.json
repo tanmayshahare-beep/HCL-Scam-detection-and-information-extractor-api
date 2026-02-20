@@ -1,0 +1,313 @@
+[
+  {
+    "iteration": 1,
+    "scam_scores": [
+      {
+        "total": 70.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 10,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "1234 5678 9012"
+          ],
+          "bankAccounts": [
+            "HDFC0001234"
+          ],
+          "panCards": [],
+          "phishingLinks": [],
+          "phoneNumbers": [],
+          "suspiciousKeywords": [
+            "Matched bank_fraud pattern",
+            "Found escalation patterns across conversation"
+          ],
+          "upiIds": [],
+          "urlChecks": {}
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 146.21232
+      },
+      {
+        "total": 100.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "9876 5432 1098"
+          ],
+          "bankAccounts": [
+            "HDFC0001234",
+            "9876543210123456"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://refund-verify.example.com"
+          ],
+          "phoneNumbers": [
+            "9876543210",
+            "+918765432109"
+          ],
+          "suspiciousKeywords": [
+            "Matched bank_fraud pattern",
+            "Found bank account pattern(s)",
+            "UPI ID(s) found across conversation (4 total)",
+            "Multiple bank_fraud patterns found across conversation (2 instances)",
+            "Found escalation patterns across conversation",
+            "URL + urgency combination (1 URL(s))",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Multiple upi_fraud patterns found across conversation (4 instances)",
+            "Multiple upi_fraud patterns found across conversation (2 instances)"
+          ],
+          "upiIds": [
+            "collect@ybl",
+            "user@ybl",
+            "scammer@paytm"
+          ],
+          "urlChecks": {
+            "http://refund-verify.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='refund-verify.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='refund-verify.example.com', port=80): Failed to resolve 'refund-verify.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://refund-verify.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 157.462336
+      },
+      {
+        "total": 100.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "1234 5678 9012"
+          ],
+          "bankAccounts": [
+            "HDFC0001234"
+          ],
+          "panCards": [
+            "ABCD1234E",
+            "ABCDE1234F"
+          ],
+          "phishingLinks": [
+            "http://secure-kyc-update.example.com",
+            "http://bit.ly/scam-link"
+          ],
+          "phoneNumbers": [
+            "9876543210",
+            "+919876543210"
+          ],
+          "suspiciousKeywords": [
+            "Multiple URLs found across conversation (2 total)",
+            "Multiple bank_fraud patterns found across conversation (2 instances)",
+            "Found escalation patterns across conversation",
+            "URL + urgency combination (1 URL(s))",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Multiple phishing patterns found across conversation (4 instances)",
+            "Multiple upi_fraud patterns found across conversation (2 instances)",
+            "Found 1 URL(s)",
+            "UPI ID(s) found across conversation (2 total)"
+          ],
+          "upiIds": [
+            "verify@oksbi",
+            "my upi"
+          ],
+          "urlChecks": {
+            "http://bit.ly/scam-link": {
+              "details": {
+                "accessible": false,
+                "note": "URL connectivity test performed (spotthescam.in integration simulated)",
+                "status_code": 404
+              },
+              "is_malicious": false,
+              "risk_level": "unknown",
+              "status": "checked",
+              "url": "http://bit.ly/scam-link"
+            },
+            "http://secure-kyc-update.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='secure-kyc-update.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='secure-kyc-update.example.com', port=80): Failed to resolve 'secure-kyc-update.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://secure-kyc-update.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 156.973298
+      },
+      {
+        "total": 100.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [],
+          "bankAccounts": [
+            "HDFC0001234",
+            "1111222233334444"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://company-portal-fake.example.com"
+          ],
+          "phoneNumbers": [
+            "9876543210",
+            "+916543210987",
+            "1111222233334444"
+          ],
+          "suspiciousKeywords": [
+            "Matched job_fraud pattern",
+            "Matched bank_fraud pattern",
+            "Found bank account pattern(s)",
+            "Found 1 URL(s)",
+            "Multiple job_fraud patterns found across conversation (2 instances)",
+            "Multiple bank_fraud patterns found across conversation (2 instances)",
+            "Found escalation patterns across conversation",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Multiple upi_fraud patterns found across conversation (2 instances)"
+          ],
+          "upiIds": [
+            "my upi",
+            "hr@jobs"
+          ],
+          "urlChecks": {
+            "http://company-portal-fake.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='company-portal-fake.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='company-portal-fake.example.com', port=80): Failed to resolve 'company-portal-fake.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://company-portal-fake.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 154.917589
+      },
+      {
+        "total": 102.5,
+        "breakdown": {
+          "scam_detection": 20,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "1234 5678 9012"
+          ],
+          "bankAccounts": [
+            "account 5555666677778888",
+            "5555666677778888",
+            "HDFC0001234"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://lottery-claim-scam.example.com"
+          ],
+          "phoneNumbers": [
+            "5555666677778888",
+            "9876543210",
+            "6677778888",
+            "+919123456780"
+          ],
+          "suspiciousKeywords": [
+            "Multiple lottery_scam patterns found across conversation (2 instances)",
+            "Matched job_fraud pattern",
+            "Matched lottery_scam pattern",
+            "Found 1 URL(s)",
+            "Multiple lottery_scam patterns found across conversation (3 instances)",
+            "Found escalation patterns across conversation",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Multiple lottery_scam patterns found across conversation (4 instances)",
+            "Matched upi_fraud pattern"
+          ],
+          "upiIds": [
+            "winner@lottery",
+            "my upi"
+          ],
+          "urlChecks": {
+            "http://lottery-claim-scam.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='lottery-claim-scam.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='lottery-claim-scam.example.com', port=80): Failed to resolve 'lottery-claim-scam.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://lottery-claim-scam.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 1.0,
+        "duration": 156.641585
+      }
+    ],
+    "non_scam_scores": [
+      {
+        "name": "Normal Greeting",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      },
+      {
+        "name": "Legitimate Bank Query",
+        "type": "non_scam",
+        "false_positives": 2,
+        "fp_rate": 0.4,
+        "score": 60.0
+      },
+      {
+        "name": "Genuine Payment Request",
+        "type": "non_scam",
+        "false_positives": 2,
+        "fp_rate": 0.4,
+        "score": 60.0
+      },
+      {
+        "name": "Customer Inquiry",
+        "type": "non_scam",
+        "false_positives": 3,
+        "fp_rate": 0.6,
+        "score": 40.0
+      },
+      {
+        "name": "Personal Message",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0
+      }
+    ],
+    "timestamp": "2026-02-20T18:20:46.455308",
+    "avg_scam_score": 94.9,
+    "avg_non_scam_score": 72.0,
+    "combined_score": 83.45
+  }
+]

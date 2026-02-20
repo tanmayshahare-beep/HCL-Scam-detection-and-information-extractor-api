@@ -1,0 +1,27 @@
+{
+  "intelligence": {
+    "phones": [
+      "9876543210",
+      "+919876543210",
+      "7890123456"
+    ],
+    "upis": [
+      "fraudster@ybl"
+    ],
+    "banks": [
+      "1234567890123456"
+    ],
+    "urls": [
+      "http://bank-verify.com"
+    ],
+    "pans": [
+      "ABCDE1234F"
+    ],
+    "names": []
+  },
+  "probing_questions": 6,
+  "total_responses": 8,
+  "probing_rate": 0.75,
+  "total_intel_count": 7,
+  "timestamp": "2026-02-20T11:26:08.143284"
+}

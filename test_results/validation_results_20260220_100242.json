@@ -1,0 +1,57 @@
+{
+  "test1_extraction": {
+    "total": 3,
+    "passed": 0,
+    "failed": [
+      {
+        "test": "Phone vs Aadhaar",
+        "issues": [
+          "Missing phone extraction"
+        ]
+      },
+      {
+        "test": "Phone vs Bank Account",
+        "issues": [
+          "Missing phone extraction",
+          "Missing bank extraction"
+        ]
+      },
+      {
+        "test": "All Three Types",
+        "issues": [
+          "Aadhaar field contains phone-like: 9876 5432 1098"
+        ]
+      }
+    ]
+  },
+  "test2_false_positives": {
+    "total": 8,
+    "passed": 8,
+    "false_positives": []
+  },
+  "test3_scam_detection": {
+    "total": 6,
+    "detected": 3,
+    "missed": [
+      {
+        "message": "Visit http://bank-verify-scam.example.com to complete KYC.",
+        "confidence": 0.3
+      },
+      {
+        "message": "Congratulations! You won 1 crore. Claim now!",
+        "confidence": 0.2
+      },
+      {
+        "message": "Legal action will be taken if you don't pay immediately.",
+        "confidence": 0.0
+      }
+    ]
+  },
+  "summary": {
+    "extraction_accuracy": 0.0,
+    "false_positive_rate": 0.0,
+    "scam_detection_rate": 50.0,
+    "overall_score": 64.70588235294117
+  },
+  "timestamp": "2026-02-20T10:02:42.924901"
+}

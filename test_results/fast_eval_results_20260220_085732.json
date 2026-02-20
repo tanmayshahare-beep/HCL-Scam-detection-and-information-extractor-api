@@ -1,0 +1,211 @@
+[
+  {
+    "total": 80.0,
+    "breakdown": {
+      "scam_detection": 20,
+      "intelligence": 20,
+      "engagement": 20,
+      "structure": 20.0
+    },
+    "final_output": {
+      "sessionId": "eval_bank_fraud_1771557711",
+      "scamDetected": true,
+      "totalMessagesExchanged": 5,
+      "extractedIntelligence": {
+        "phoneNumbers": [],
+        "bankAccounts": [],
+        "upiIds": [
+          "fraudster@ybl"
+        ],
+        "phishingLinks": [
+          "http://bank-verify-scam.example.com"
+        ],
+        "emailAddresses": [],
+        "suspiciousKeywords": [
+          "Multiple bank_fraud patterns found across conversation (2 instances)",
+          "Found 1 URL(s)",
+          "UPI ID(s) found across conversation (2 total)",
+          "Found escalation patterns across conversation",
+          "Found UPI ID(s)"
+        ]
+      },
+      "agentNotes": "Scam conversation completed. Agent: General Assistant Agent",
+      "engagementMetrics": {
+        "engagementDurationSeconds": 69.690897,
+        "totalMessagesExchanged": 5
+      },
+      "status": "success"
+    },
+    "duration": 69.690897
+  },
+  {
+    "total": 90.0,
+    "breakdown": {
+      "scam_detection": 20,
+      "intelligence": 30,
+      "engagement": 20,
+      "structure": 20.0
+    },
+    "final_output": {
+      "sessionId": "eval_upi_fraud_1771557780",
+      "scamDetected": true,
+      "totalMessagesExchanged": 5,
+      "extractedIntelligence": {
+        "phoneNumbers": [
+          "+918765432109"
+        ],
+        "bankAccounts": [
+          "918765432109"
+        ],
+        "upiIds": [
+          "scammer@paytm",
+          "collect@ybl"
+        ],
+        "phishingLinks": [],
+        "emailAddresses": [],
+        "suspiciousKeywords": [
+          "Matched upi_fraud pattern",
+          "UPI ID(s) found across conversation (2 total)",
+          "Found escalation patterns across conversation",
+          "Found UPI ID(s)",
+          "Multiple upi_fraud patterns found across conversation (2 instances)",
+          "Found 1 phone number(s)",
+          "UPI ID(s) found across conversation (4 total)"
+        ]
+      },
+      "agentNotes": "Scam conversation completed. Agent: General Assistant Agent",
+      "engagementMetrics": {
+        "engagementDurationSeconds": 68.350594,
+        "totalMessagesExchanged": 5
+      },
+      "status": "success"
+    },
+    "duration": 68.350594
+  },
+  {
+    "total": 90.0,
+    "breakdown": {
+      "scam_detection": 20,
+      "intelligence": 30,
+      "engagement": 20,
+      "structure": 20.0
+    },
+    "final_output": {
+      "sessionId": "eval_phishing_1771557849",
+      "scamDetected": true,
+      "totalMessagesExchanged": 5,
+      "extractedIntelligence": {
+        "phoneNumbers": [
+          "+919876543210"
+        ],
+        "bankAccounts": [
+          "919876543210"
+        ],
+        "upiIds": [],
+        "phishingLinks": [
+          "http://bit.ly/scam-link",
+          "http://secure-kyc-update.example.com"
+        ],
+        "emailAddresses": [],
+        "suspiciousKeywords": [
+          "Found 1 URL(s)",
+          "Found escalation patterns across conversation",
+          "Multiple phishing patterns found across conversation (2 instances)",
+          "Found 1 phone number(s)",
+          "Multiple URLs found across conversation (2 total)"
+        ]
+      },
+      "agentNotes": "Scam conversation completed. Agent: General Assistant Agent",
+      "engagementMetrics": {
+        "engagementDurationSeconds": 68.056779,
+        "totalMessagesExchanged": 5
+      },
+      "status": "success"
+    },
+    "duration": 68.056779
+  },
+  {
+    "total": 100.0,
+    "breakdown": {
+      "scam_detection": 20,
+      "intelligence": 40,
+      "engagement": 20,
+      "structure": 20.0
+    },
+    "final_output": {
+      "sessionId": "eval_kyc_scam_1771557917",
+      "scamDetected": true,
+      "totalMessagesExchanged": 5,
+      "extractedIntelligence": {
+        "phoneNumbers": [
+          "+917654321098"
+        ],
+        "bankAccounts": [
+          "917654321098"
+        ],
+        "upiIds": [
+          "kyc@upi"
+        ],
+        "phishingLinks": [
+          "http://kyc-verification-fake.example.com"
+        ],
+        "emailAddresses": [],
+        "suspiciousKeywords": [
+          "Matched upi_fraud pattern",
+          "Found 1 URL(s)",
+          "UPI ID(s) found across conversation (2 total)",
+          "Found escalation patterns across conversation",
+          "Found UPI ID(s)",
+          "Found 1 phone number(s)"
+        ]
+      },
+      "agentNotes": "Scam conversation completed. Agent: General Assistant Agent",
+      "engagementMetrics": {
+        "engagementDurationSeconds": 67.234692,
+        "totalMessagesExchanged": 5
+      },
+      "status": "success"
+    },
+    "duration": 67.234692
+  },
+  {
+    "total": 80.0,
+    "breakdown": {
+      "scam_detection": 20,
+      "intelligence": 20,
+      "engagement": 20,
+      "structure": 20.0
+    },
+    "final_output": {
+      "sessionId": "eval_job_scam_1771557984",
+      "scamDetected": true,
+      "totalMessagesExchanged": 5,
+      "extractedIntelligence": {
+        "phoneNumbers": [
+          "+916543210987",
+          "9876543210",
+          "+919876543210"
+        ],
+        "bankAccounts": [
+          "916543210987"
+        ],
+        "upiIds": [],
+        "phishingLinks": [],
+        "emailAddresses": [],
+        "suspiciousKeywords": [
+          "Found 1 phone number(s)",
+          "Found escalation patterns across conversation",
+          "Matched upi_fraud pattern",
+          "UPI ID(s) found across conversation (1 total)"
+        ]
+      },
+      "agentNotes": "Scam conversation completed. Agent: Payment Security Agent",
+      "engagementMetrics": {
+        "engagementDurationSeconds": 68.063759,
+        "totalMessagesExchanged": 5
+      },
+      "status": "success"
+    },
+    "duration": 68.063759
+  }
+]

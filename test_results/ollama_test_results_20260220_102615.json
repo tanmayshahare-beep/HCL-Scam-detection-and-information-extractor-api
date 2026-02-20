@@ -1,0 +1,23 @@
+{
+  "intelligence": {
+    "phones": [
+      "7890123456"
+    ],
+    "upis": [
+      "fraudster@ybl"
+    ],
+    "banks": [
+      "1234567890123456"
+    ],
+    "urls": [
+      "http://bank-verify-scam.example.com"
+    ],
+    "pans": [
+      "ABCDE1234F"
+    ]
+  },
+  "context_extraction_score": 4,
+  "probing_questions": 6,
+  "total_intel_count": 5,
+  "timestamp": "2026-02-20T10:26:15.375880"
+}

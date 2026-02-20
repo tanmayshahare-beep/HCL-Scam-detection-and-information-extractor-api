@@ -1,0 +1,26 @@
+{
+  "test_results": {
+    "intelligence_extraction": 1.0,
+    "agent_response": 1.0,
+    "intelligent_probing": 1.0,
+    "context_awareness": 1
+  },
+  "average_score": 100.0,
+  "ollama_stats": {
+    "ollama": {
+      "available": true,
+      "cache_hit_rate": 0.0,
+      "cache_size": 32,
+      "stats": {
+        "cache_hits": 0,
+        "calls": 32,
+        "failures": 0,
+        "successes": 32
+      },
+      "success_rate": 100.0
+    },
+    "status": "success",
+    "timestamp": "2026-02-20T17:48:30.395202"
+  },
+  "timestamp": "2026-02-20T17:48:30.396293"
+}

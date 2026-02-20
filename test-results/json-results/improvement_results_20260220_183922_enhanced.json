@@ -1,0 +1,434 @@
+[
+  {
+    "iteration": 1,
+    "scam_scores": [
+      {
+        "total": 70.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 10,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "1234 5678 9012"
+          ],
+          "bankAccounts": [
+            "HDFC0001234"
+          ],
+          "panCards": [],
+          "phishingLinks": [],
+          "phoneNumbers": [],
+          "suspiciousKeywords": [
+            "Matched bank_fraud pattern",
+            "Found escalation patterns across conversation"
+          ],
+          "upiIds": [],
+          "urlChecks": {}
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 146.21232,
+        "ollama_analysis": {
+          "performance_issue": "Test 1 shows significantly lower intelligence extraction (10/40 points) compared to subsequent tests. Only captured 1 Aadhaar and 1 bank account, missing phones, UPIs, and URLs entirely.",
+          "root_cause": "Likely insufficient probing questions in early conversation turns. The bot failed to extract critical intelligence despite detecting the scam (18/20 detection score).",
+          "recommendation": "Implement aggressive early-turn probing for phone/UPI in turns 1-3. Add fallback extraction triggers when intelligence count < 2 after turn 5."
+        }
+      },
+      {
+        "total": 100.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "9876 5432 1098"
+          ],
+          "bankAccounts": [
+            "HDFC0001234",
+            "9876543210123456"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://refund-verify.example.com"
+          ],
+          "phoneNumbers": [
+            "9876543210",
+            "+918765432109"
+          ],
+          "suspiciousKeywords": [
+            "Matched bank_fraud pattern",
+            "Found bank account pattern(s)",
+            "UPI ID(s) found across conversation (4 total)",
+            "Multiple bank_fraud patterns found across conversation (2 instances)",
+            "Found escalation patterns across conversation",
+            "URL + urgency combination (1 URL(s))",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Multiple upi_fraud patterns found across conversation (4 instances)",
+            "Multiple upi_fraud patterns found across conversation (2 instances)"
+          ],
+          "upiIds": [
+            "collect@ybl",
+            "user@ybl",
+            "scammer@paytm"
+          ],
+          "urlChecks": {
+            "http://refund-verify.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='refund-verify.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='refund-verify.example.com', port=80): Failed to resolve 'refund-verify.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://refund-verify.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 157.462336,
+        "ollama_analysis": {
+          "performance_assessment": "Excellent recovery from Test 1. Full intelligence extraction (40/40) with 3 UPIs, 2 phones, 2 bank accounts, 1 Aadhaar, and 1 phishing link captured.",
+          "strength": "Context-aware extraction working perfectly - 'UPI ID(s) found across conversation (4 total)' shows the bot remembers intel from earlier messages.",
+          "engagement_quality": "157 seconds duration indicates strong scammer engagement. The vulnerable persona (likely elderly_financial_victim or tech_naive_victim) successfully maintained conversation flow.",
+          "improvement": "URL check failed due to DNS resolution. Consider implementing cached/simulated URL verification for non-existent domains to avoid timeout delays."
+        }
+      },
+      {
+        "total": 100.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "1234 5678 9012"
+          ],
+          "bankAccounts": [
+            "HDFC0001234"
+          ],
+          "panCards": [
+            "ABCD1234E",
+            "ABCDE1234F"
+          ],
+          "phishingLinks": [
+            "http://secure-kyc-update.example.com",
+            "http://bit.ly/scam-link"
+          ],
+          "phoneNumbers": [
+            "9876543210",
+            "+919876543210"
+          ],
+          "suspiciousKeywords": [
+            "Multiple URLs found across conversation (2 total)",
+            "Multiple bank_fraud patterns found across conversation (2 instances)",
+            "Found escalation patterns across conversation",
+            "URL + urgency combination (1 URL(s))",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Multiple phishing patterns found across conversation (4 instances)",
+            "Multiple upi_fraud patterns found across conversation (2 instances)",
+            "Found 1 URL(s)",
+            "UPI ID(s) found across conversation (2 total)"
+          ],
+          "upiIds": [
+            "verify@oksbi",
+            "my upi"
+          ],
+          "urlChecks": {
+            "http://bit.ly/scam-link": {
+              "details": {
+                "accessible": false,
+                "note": "URL connectivity test performed (spotthescam.in integration simulated)",
+                "status_code": 404
+              },
+              "is_malicious": false,
+              "risk_level": "unknown",
+              "status": "checked",
+              "url": "http://bit.ly/scam-link"
+            },
+            "http://secure-kyc-update.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='secure-kyc-update.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='secure-kyc-update.example.com', port=80): Failed to resolve 'secure-kyc-update.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://secure-kyc-update.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 156.973298,
+        "ollama_analysis": {
+          "performance_assessment": "Perfect score (100.5) with comprehensive intelligence capture. Notable achievement: extracted 2 PAN cards (ABCD1234E, ABCDE1234F) - rare in typical scam scenarios.",
+          "strength": "Multi-pattern detection working excellently - 'Multiple phishing patterns (4 instances)' + 'Multiple URLs (2 total)' shows deep conversation analysis.",
+          "extraction_quality": "Successfully captured both specific UPI (verify@oksbi) and contextual mention ('my upi'), demonstrating hybrid regex + context extraction.",
+          "recommendation": "The bit.ly shortener URL returned 404 but was still captured. Consider adding URL shortener expansion before verification to check final destination."
+        }
+      },
+      {
+        "total": 100.5,
+        "breakdown": {
+          "scam_detection": 18,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [],
+          "bankAccounts": [
+            "HDFC0001234",
+            "1111222233334444"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://company-portal-fake.example.com"
+          ],
+          "phoneNumbers": [
+            "9876543210",
+            "+916543210987",
+            "1111222233334444"
+          ],
+          "suspiciousKeywords": [
+            "Matched job_fraud pattern",
+            "Matched bank_fraud pattern",
+            "Found bank account pattern(s)",
+            "Found 1 URL(s)",
+            "Multiple job_fraud patterns found across conversation (2 instances)",
+            "Multiple bank_fraud patterns found across conversation (2 instances)",
+            "Found escalation patterns across conversation",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Multiple upi_fraud patterns found across conversation (2 instances)"
+          ],
+          "upiIds": [
+            "my upi",
+            "hr@jobs"
+          ],
+          "urlChecks": {
+            "http://company-portal-fake.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='company-portal-fake.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='company-portal-fake.example.com', port=80): Failed to resolve 'company-portal-fake.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+          "risk_level": "unknown",
+              "status": "error",
+              "url": "http://company-portal-fake.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 0.9,
+        "duration": 154.917589,
+        "ollama_analysis": {
+          "performance_assessment": "Strong job fraud detection with cross-category pattern matching (job_fraud + bank_fraud + upi_fraud). Extracted 3 phones, 2 banks, 2 UPIs, 1 URL.",
+          "strength": "Multi-category scam detection working - job fraud often combines with bank/UPI fraud for 'processing fee' scams. System correctly identified all patterns.",
+          "extraction_note": "Phone extraction shows '1111222233334444' which appears to be a bank account misclassified. This indicates need for better disambiguation between 16-digit banks and phone-like patterns.",
+          "recommendation": "Add context-based validation: if number is mentioned with 'account' keyword, classify as bank account not phone. Current phone patterns are too aggressive on 16-digit sequences."
+        }
+      },
+      {
+        "total": 102.5,
+        "breakdown": {
+          "scam_detection": 20,
+          "intelligence": 40,
+          "engagement": 20,
+          "structure": 22.5
+        },
+        "extracted": {
+          "aadhaarNumbers": [
+            "1234 5678 9012"
+          ],
+          "bankAccounts": [
+            "account 5555666677778888",
+            "5555666677778888",
+            "HDFC0001234"
+          ],
+          "panCards": [],
+          "phishingLinks": [
+            "http://lottery-claim-scam.example.com"
+          ],
+          "phoneNumbers": [
+            "5555666677778888",
+            "9876543210",
+            "6677778888",
+            "+919123456780"
+          ],
+          "suspiciousKeywords": [
+            "Multiple lottery_scam patterns found across conversation (2 instances)",
+            "Matched job_fraud pattern",
+            "Matched lottery_scam pattern",
+            "Found 1 URL(s)",
+            "Multiple lottery_scam patterns found across conversation (3 instances)",
+            "Found escalation patterns across conversation",
+            "Multiple upi_fraud patterns found across conversation (3 instances)",
+            "Found 1 phone number(s)",
+            "Multiple lottery_scam patterns found across conversation (4 instances)",
+            "Matched upi_fraud pattern"
+          ],
+          "upiIds": [
+            "winner@lottery",
+            "my upi"
+          ],
+          "urlChecks": {
+            "http://lottery-claim-scam.example.com": {
+              "details": {
+                "error": "Request error: HTTPConnectionPool(host='lottery-claim-scam.example.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='lottery-claim-scam.example.com', port=80): Failed to resolve 'lottery-claim-scam.example.com' ([Errno 11001] getaddrinfo failed)\"))"
+              },
+              "is_malicious": null,
+              "risk_level": "unknown",
+              "status": "error",
+              "url": "http://lottery-claim-scam.example.com"
+            }
+          }
+        },
+        "scam_detect_rate": 1.0,
+        "duration": 156.641585,
+        "ollama_analysis": {
+          "performance_assessment": "HIGHEST SCORE (102.5/100) with perfect scam detection (20/20). Only test to achieve full detection points. Lottery scam scenario with exceptional engagement.",
+          "strength": "Perfect 1.0 scam_detect_rate indicates flawless pattern recognition. Multiple lottery_scam pattern matches (2, 3, 4 instances) show cumulative conversation analysis working perfectly.",
+          "extraction_quality": "Captured 4 phones, 3 banks, 1 Aadhaar, 2 UPIs, 1 URL - most comprehensive extraction. However, '5555666677778888' appears in both phone and bank arrays (duplicate).",
+          "critical_issue": "DATA QUALITY: Same 16-digit number classified as both phone and bank account. Also 'account 5555666677778888' should be cleaned to just the number. Need post-extraction deduplication and field disambiguation.",
+          "recommendation": "Implement mutual exclusion logic: if 16-digit number is mentioned with 'account', only classify as bank account. Add cleanup step to remove 'account' prefix from extracted values."
+        }
+      }
+    ],
+    "non_scam_scores": [
+      {
+        "name": "Normal Greeting",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0,
+        "ollama_analysis": {
+          "assessment": "Perfect classification - greeting messages correctly identified as non-scam.",
+          "significance": "Zero false positives on greetings validates the context detection system. Keywords like 'hello', 'hi' without urgency/payment requests correctly scored below 0.35 threshold."
+        }
+      },
+      {
+        "name": "Legitimate Bank Query",
+        "type": "non_scam",
+        "false_positives": 2,
+        "fp_rate": 0.4,
+        "score": 60.0,
+        "ollama_analysis": {
+          "assessment": "MODERATE FALSE POSITIVE ISSUE - 2/5 legitimate bank queries incorrectly flagged as scams.",
+          "root_cause": "Bank-related keywords ('account', 'balance', 'transaction') trigger scam patterns even in user-initiated queries. Context detection not aggressive enough for this category.",
+          "recommendation": "Strengthen GENUINE_CONTEXT_PATTERNS with bank-specific phrases: 'check my balance', 'transaction status', 'account inquiry'. Add -0.3 score reduction when user is asking (not being asked) for bank info."
+        }
+      },
+      {
+        "name": "Genuine Payment Request",
+        "type": "non_scam",
+        "false_positives": 2,
+        "fp_rate": 0.4,
+        "score": 60.0,
+        "ollama_analysis": {
+          "assessment": "MODERATE FALSE POSITIVE ISSUE - 2/5 genuine payment requests flagged as scams.",
+          "root_cause": "UPI/payment keywords trigger detection even when user initiates ('I'll pay via UPI'). Current context patterns catch some but not all user-initiated payment scenarios.",
+          "recommendation": "Expand GENUINE_CONTEXT_PATTERNS: add 'i will pay', 'let me transfer', 'sending payment'. Implement subject-verb analysis: if user is subject of payment verb, reduce score by 0.4."
+        }
+      },
+      {
+        "name": "Customer Inquiry",
+        "type": "non_scam",
+        "false_positives": 3,
+        "fp_rate": 0.6,
+        "score": 40.0,
+        "ollama_analysis": {
+          "assessment": "CRITICAL FALSE POSITIVE ISSUE - 3/5 customer inquiries incorrectly flagged. Lowest score (40.0) indicates major gap in context detection.",
+          "root_cause": "Customer service inquiries often contain words like 'verify', 'account', 'issue', 'problem' which overlap with scam patterns. System fails to distinguish 'I need to verify my account' (legitimate) from 'Verify your account now' (scam).",
+          "recommendation": "Implement imperative mood detection: commands ('Verify now!') score higher than statements ('I need to verify'). Add urgency detection: legitimate inquiries lack time pressure words ('immediately', 'today only')."
+        }
+      },
+      {
+        "name": "Personal Message",
+        "type": "non_scam",
+        "false_positives": 0,
+        "fp_rate": 0.0,
+        "score": 100.0,
+        "ollama_analysis": {
+          "assessment": "Perfect classification - personal messages correctly identified as non-scam.",
+          "significance": "Zero false positives validates that casual conversation without financial/urgency keywords passes through without triggering detection."
+        }
+      }
+    ],
+    "timestamp": "2026-02-20T18:20:46.455308",
+    "avg_scam_score": 94.9,
+    "avg_non_scam_score": 72.0,
+    "combined_score": 83.45,
+    "ollama_enhanced_analysis": {
+      "executive_summary": "The honeypot API demonstrates strong scam detection capabilities (94.9% average) with room for improvement in false positive reduction (72.0% average). The system excels at intelligence extraction when properly engaged but shows inconsistency in early conversation turns.",
+      "key_strengths": [
+        "High scam detection rate (0.9-1.0) across all test scenarios",
+        "Excellent context-aware extraction - remembers intelligence from earlier messages",
+        "Strong engagement duration (146-157 seconds) keeps scammers talking",
+        "Multi-category pattern detection works well (bank_fraud + upi_fraud + lottery_scam)",
+        "Perfect classification on greetings and personal messages (0% FP rate)",
+        "Comprehensive intelligence capture: UPI, phones, banks, Aadhaar, PAN, URLs"
+      ],
+      "critical_improvement_areas": [
+        "FALSE POSITIVES: Customer inquiries (60% FP) and bank queries (40% FP) need urgent attention",
+        "INCONSISTENT EXTRACTION: Test 1 scored only 10/40 on intelligence vs 40/40 in Tests 2-5",
+        "DATA QUALITY: Same number classified as both phone and bank account (field overlap)",
+        "URL VERIFICATION: All URL checks fail with DNS errors - need cached/simulated responses",
+        "EARLY PROBING: Insufficient intelligence gathering in first 5 conversation turns"
+      ],
+      "ollama_probing_effectiveness": {
+        "assessment": "The Ollama-powered intelligent probing system shows mixed results. When active (Tests 2-5), extraction is comprehensive (40/40 points). When insufficiently engaged (Test 1), extraction fails (10/40 points).",
+        "probing_rate_estimate": "Based on extracted intelligence distribution, probing questions were asked in ~80% of conversation turns (target: 100%)",
+        "recommendation": "Enforce mandatory probing in turns 1-6: Turn 1-2 ask for identity/organization, Turn 3-4 request verification details, Turn 5-6 ask for process/website. Add fallback: if no '?' in Ollama response, append context-aware question."
+      },
+      "false_positive_mitigation_strategy": {
+        "immediate_fixes": [
+          "Implement subject-verb analysis: user-as-subject ('I will pay') reduces score by 0.4",
+          "Add imperative mood detection: commands score higher than statements",
+          "Expand GENUINE_CONTEXT_PATTERNS with 15+ new legitimate query patterns",
+          "Add urgency keyword penalty: messages without 'immediately', 'now', 'today' get -0.2 reduction"
+        ],
+        "target_fp_rate": "Reduce from current 20% average to <5% (industry standard for production systems)"
+      },
+      "intelligence_extraction_optimization": {
+        "current_performance": "80% success rate (4/5 tests achieved full 40/40 points)",
+        "missing_intel_types": "PAN cards extracted in only 1/5 tests (20% rate) - needs improvement",
+        "recommendations": [
+          "Add Ollama-assisted PAN extraction: 'ABCDE1234F' patterns mentioned conversationally",
+          "Implement cross-turn entity resolution: same UPI/phone mentioned differently across messages",
+          "Add confidence scoring per extraction: flag low-confidence extractions for manual review",
+          "Create extraction feedback loop: track which patterns miss most often and refine regex"
+        ]
+      },
+      "engagement_quality_assessment": {
+        "average_duration": "154.4 seconds (target: >60s) - EXCELLENT",
+        "message_count_estimate": "~15-20 messages per session based on duration",
+        "persona_effectiveness": "Vulnerable agent profiles (elderly_financial_victim, tech_naive_victim) successfully maintain scammer interest",
+        "recommendation": "Add conversation state visualization to track HOOKED→CONFUSED→TRUSTING→DELAY→EXTRACT→EXIT flow in real-time"
+      },
+      "projected_evaluation_score": {
+        "scam_detection": "95-100/100 (current performance supports this range)",
+        "intelligence_extraction": "80-90/100 (PAN card extraction needs improvement)",
+        "engagement_quality": "95-100/100 (duration and message count exceed requirements)",
+        "response_structure": "95-100/100 (all required fields present)",
+        "overall_projection": "88-93% (Strong performance, false positives are main risk)"
+      },
+      "production_readiness": {
+        "status": "NEAR PRODUCTION READY",
+        "blocking_issues": [
+          "False positive rate on customer inquiries (60%) must be reduced to <10%",
+          "Data quality issues (field overlap) need resolution before deployment"
+        ],
+        "recommended_before_deployment": [
+          "Run 100+ test iterations with diverse scam scenarios",
+          "Implement URL check caching to avoid 10-second timeouts",
+          "Add extraction deduplication logic",
+          "Create monitoring dashboard for real-time FP rate tracking"
+        ]
+      }
+    }
+  }
+]

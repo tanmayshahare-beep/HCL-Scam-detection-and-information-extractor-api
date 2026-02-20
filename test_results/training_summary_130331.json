@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "iter": 1,
+      "rate": 0.5,
+      "detected": 2,
+      "total": 4
+    },
+    {
+      "iter": 2,
+      "rate": 0.5,
+      "detected": 2,
+      "total": 4
+    },
+    {
+      "iter": 3,
+      "rate": 0.5,
+      "detected": 2,
+      "total": 4
+    },
+    {
+      "iter": 4,
+      "rate": 0.5,
+      "detected": 2,
+      "total": 4
+    },
+    {
+      "iter": 5,
+      "rate": 0.5,
+      "detected": 2,
+      "total": 4
+    }
+  ],
+  "first": 0.5,
+  "last": 0.5
+}

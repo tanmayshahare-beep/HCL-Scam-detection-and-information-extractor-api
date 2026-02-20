@@ -1,0 +1,70 @@
+{
+  "ollama_direct_test": true,
+  "integration_test": {
+    "passed": 1,
+    "total": 5,
+    "results": [
+      {
+        "name": "Spoken Phone Number",
+        "success": false,
+        "expected": [
+          "phone"
+        ],
+        "found": [],
+        "extracted": {}
+      },
+      {
+        "name": "Partial UPI Mention",
+        "success": false,
+        "expected": [
+          "upi"
+        ],
+        "found": [],
+        "extracted": {}
+      },
+      {
+        "name": "Described URL",
+        "success": false,
+        "expected": [
+          "url"
+        ],
+        "found": [],
+        "extracted": {}
+      },
+      {
+        "name": "Implicit Bank Account",
+        "success": false,
+        "expected": [
+          "bank"
+        ],
+        "found": [],
+        "extracted": {}
+      },
+      {
+        "name": "Context Intelligence",
+        "success": true,
+        "expected": [
+          "pan"
+        ],
+        "found": [
+          "pan"
+        ],
+        "extracted": {
+          "aadhaarNumbers": [],
+          "bankAccounts": [],
+          "panCards": [
+            "ABCDE1234F"
+          ],
+          "phishingLinks": [],
+          "phoneNumbers": [],
+          "suspiciousKeywords": [
+            "Found PAN card(s)"
+          ],
+          "upiIds": [],
+          "urlChecks": {}
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-02-20T17:34:36.947764"
+}

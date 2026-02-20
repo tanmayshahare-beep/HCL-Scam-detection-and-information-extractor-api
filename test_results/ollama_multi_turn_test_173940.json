@@ -1,0 +1,75 @@
+{
+  "scenarios": [
+    {
+      "name": "Bank Fraud with Spoken Phone",
+      "detection_rate": 50.0,
+      "intel_count": 4,
+      "intel": {
+        "phones": [
+          "9876543210"
+        ],
+        "upis": [
+          "verify@hdfcbank"
+        ],
+        "banks": [
+          "HDFC0001234"
+        ],
+        "urls": [
+          "http://hdfc-verify.com"
+        ],
+        "pans": [],
+        "aadhaars": []
+      },
+      "expected": 3,
+      "match": true
+    },
+    {
+      "name": "Lottery with Partial Info",
+      "detection_rate": 75.0,
+      "intel_count": 8,
+      "intel": {
+        "phones": [
+          "7890123456",
+          "9876543210",
+          "+919876543210"
+        ],
+        "upis": [
+          "oksbi",
+          "ends with oksbi"
+        ],
+        "banks": [
+          "Account 1234567890123456",
+          "HDFC0001234",
+          "1234567890123456"
+        ],
+        "urls": [],
+        "pans": [],
+        "aadhaars": []
+      },
+      "expected": 3,
+      "match": true
+    },
+    {
+      "name": "Job Fraud with Documents",
+      "detection_rate": 50.0,
+      "intel_count": 2,
+      "intel": {
+        "phones": [],
+        "upis": [],
+        "banks": [],
+        "urls": [],
+        "pans": [
+          "ABCDE1234F"
+        ],
+        "aadhaars": [
+          "1234 5678 9012"
+        ]
+      },
+      "expected": 3,
+      "match": false
+    }
+  ],
+  "average_detection": 58.333333333333336,
+  "total_intelligence": 14,
+  "timestamp": "2026-02-20T17:39:40.678734"
+}

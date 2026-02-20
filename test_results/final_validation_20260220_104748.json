@@ -1,0 +1,15 @@
+{
+  "tests": {
+    "False Positive Prevention": "PASS",
+    "Scam Detection": "PASS",
+    "Intelligence Extraction": "FAIL",
+    "Context-Aware Extraction": "FAIL",
+    "Ollama Intelligent Probing": "PASS",
+    "Data Quality": "PASS",
+    "Engagement Quality": "PASS"
+  },
+  "passed": 5,
+  "total": 7,
+  "percentage": 71.4,
+  "timestamp": "2026-02-20T10:47:48.122562"
+}
